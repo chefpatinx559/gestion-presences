@@ -254,17 +254,24 @@
     -fx-text-fill: #b8c6c9;
     -fx-font-size: 13.5px;
 }
-.login-panneau-pied {
-    -fx-text-fill: #7f9397;
-    -fx-font-size: 12px;
-}
 .login-formulaire {
     -fx-background-color: white;
     -fx-padding: 40 64 40 64;
     -fx-spacing: 6;
 }
+/* Champs et bouton un peu plus hauts sur l'ecran de connexion */
+.login-formulaire .text-input {
+    -fx-pref-height: 42px;
+}
+.login-formulaire .button {
+    -fx-pref-height: 44px;
+    -fx-font-size: 14px;
+}
+.login-formulaire .libelle-champ {
+    -fx-font-size: 13px;
+}
 .login-titre {
-    -fx-font-size: 22px;
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: #1f2a2d;
 }

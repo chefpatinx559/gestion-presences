@@ -37,9 +37,11 @@ public class LoginView extends HBox {
     }
 
     private VBox panneauIdentite() {
-        ImageView marque = new ImageView(new Image(getClass().getResourceAsStream("/images/logo-esatic-mark.png")));
-        marque.setFitHeight(52);
-        marque.setPreserveRatio(true);
+        // Logo ESATIC en version claire (lettres blanches) pour le fond ardoise
+        ImageView logo = new ImageView(new Image(getClass().getResourceAsStream("/images/logo-esatic-clair.png")));
+        logo.setFitWidth(250);
+        logo.setPreserveRatio(true);
+        logo.setSmooth(true);
 
         Label titre = new Label("Gestion des Présences");
         titre.getStyleClass().add("login-panneau-titre");
@@ -47,21 +49,14 @@ public class LoginView extends HBox {
                 + "historique des fiches et exports.");
         texte.getStyleClass().add("login-panneau-texte");
         texte.setWrapText(true);
-        Label pied = new Label("École Supérieure Africaine des TIC");
-        pied.getStyleClass().add("login-panneau-pied");
 
-        VBox panneau = new VBox(marque, new Spacer(Orientation.VERTICAL), titre, texte,
-                new Spacer(Orientation.VERTICAL), pied);
+        VBox panneau = new VBox(logo, new Spacer(Orientation.VERTICAL), titre, texte,
+                new Spacer(Orientation.VERTICAL));
         panneau.getStyleClass().add("login-panneau");
         return panneau;
     }
 
     private VBox formulaire() {
-        ImageView logo = new ImageView(new Image(getClass().getResourceAsStream("/images/logo-esatic.png")));
-        logo.setFitWidth(190);
-        logo.setPreserveRatio(true);
-        logo.setSmooth(true);
-
         Label titre = new Label("Connexion");
         titre.getStyleClass().add("login-titre");
         Label sousTitre = Composants.discret("Identifiez-vous pour accéder à votre espace.");
@@ -91,16 +86,15 @@ public class LoginView extends HBox {
         btnConnexion.setMaxWidth(Double.MAX_VALUE);
         btnConnexion.setOnAction(e -> login());
 
-        VBox entete = new VBox(4, titre, sousTitre);
-        VBox champs = new VBox(14,
+        VBox entete = new VBox(6, titre, sousTitre);
+        VBox champs = new VBox(22,
                 Composants.champ("Identifiant", loginField),
                 Composants.champ("Mot de passe", passwordField),
                 erreur);
-        VBox.setMargin(logo, new javafx.geometry.Insets(0, 0, 28, 0));
-        VBox.setMargin(entete, new javafx.geometry.Insets(0, 0, 18, 0));
-        VBox.setMargin(btnConnexion, new javafx.geometry.Insets(20, 0, 0, 0));
+        VBox.setMargin(entete, new javafx.geometry.Insets(0, 0, 32, 0));
+        VBox.setMargin(btnConnexion, new javafx.geometry.Insets(32, 0, 0, 0));
 
-        VBox form = new VBox(logo, entete, champs, btnConnexion);
+        VBox form = new VBox(entete, champs, btnConnexion);
         form.getStyleClass().add("login-formulaire");
         form.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(form, Priority.ALWAYS);
