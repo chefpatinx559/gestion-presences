@@ -1,0 +1,286 @@
+/*
+ * Theme de l'application, base sur AtlantaFX (Primer Light).
+ * Charte ESATIC : bleu #2D9CF6 (accent) et gris ardoise #566B6F (structure).
+ */
+
+.root {
+    -esatic-bleu: #2d9cf6;
+    -esatic-bleu-fonce: #1b7fd6;
+    -esatic-ardoise: #566b6f;
+    -esatic-ardoise-fonce: #2f3e42;
+    -fond-page: #f4f6f7;
+    -bordure-carte: #e1e7e9;
+
+    /* Couleurs d'accent AtlantaFX remplacees par celles de l'ESATIC */
+    -color-accent-fg: #1b74c5;
+    -color-accent-emphasis: #1b7fd6;
+    -color-accent-muted: #2d9cf666;
+    -color-accent-subtle: #eaf4fe;
+
+    -fx-font-family: "Segoe UI";
+}
+
+/* ---------- Barre laterale ---------- */
+
+.sidebar {
+    -fx-background-color: -esatic-ardoise-fonce;
+    -fx-padding: 22 12 14 12;
+    -fx-spacing: 2;
+    -fx-pref-width: 240;
+    -fx-min-width: 240;
+}
+.sidebar .marque {
+    -fx-padding: 0 8 14 8;
+    -fx-spacing: 12;
+}
+.sidebar .marque-titre {
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+.sidebar .marque-sous-titre {
+    -fx-text-fill: #9fb1b5;
+    -fx-font-size: 12px;
+}
+.sidebar .section {
+    -fx-text-fill: #7f9397;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 18 12 6 12;
+}
+
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-text-fill: #d3dddf;
+    -fx-font-size: 13.5px;
+    -fx-alignment: center-left;
+    -fx-padding: 9 12 9 12;
+    -fx-graphic-text-gap: 12;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3;
+}
+.nav-item .ikonli-font-icon {
+    -fx-icon-color: #9fb1b5;
+    -fx-icon-size: 17px;
+}
+.nav-item:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+}
+.nav-item:selected {
+    -fx-background-color: rgba(45, 156, 246, 0.16);
+    -fx-background-radius: 0 6 6 0;
+    -fx-border-color: -esatic-bleu;
+    -fx-text-fill: white;
+}
+.nav-item:selected .ikonli-font-icon {
+    -fx-icon-color: -esatic-bleu;
+}
+
+.carte-utilisateur {
+    -fx-padding: 12 8 4 8;
+    -fx-spacing: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.08) transparent transparent transparent;
+}
+.avatar {
+    -fx-background-color: -esatic-bleu;
+    -fx-background-radius: 18;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+}
+.avatar .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.utilisateur-nom {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.utilisateur-role {
+    -fx-text-fill: #9fb1b5;
+    -fx-font-size: 12px;
+}
+.bouton-deconnexion {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+.bouton-deconnexion .ikonli-font-icon {
+    -fx-icon-color: #9fb1b5;
+    -fx-icon-size: 17px;
+}
+.bouton-deconnexion:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+}
+.bouton-deconnexion:hover .ikonli-font-icon {
+    -fx-icon-color: white;
+}
+
+/* ---------- Zone de contenu ---------- */
+
+.contenu {
+    -fx-background-color: -fond-page;
+    -fx-padding: 26 30 24 30;
+    -fx-spacing: 18;
+}
+.page-titre {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a2d;
+}
+.page-description {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.carte {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -bordure-carte;
+    -fx-border-radius: 8;
+    -fx-padding: 16;
+    -fx-spacing: 12;
+}
+.carte-titre {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a2d;
+}
+.texte-discret {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12.5px;
+}
+.libelle-champ {
+    -fx-text-fill: #3d4b4f;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+}
+
+/* Tableaux dans les cartes */
+.carte .table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: -bordure-carte;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #3d4b4f;
+}
+.vide {
+    -fx-spacing: 8;
+    -fx-alignment: center;
+}
+.vide .ikonli-font-icon {
+    -fx-icon-color: #b6c2c5;
+    -fx-icon-size: 28px;
+}
+.vide .label {
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Separateur du detail de l'historique */
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+.split-pane > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-padding: 6 0 6 0;
+}
+
+/* ---------- Tableau de bord ---------- */
+
+.stat {
+    -fx-spacing: 14;
+    -fx-alignment: center-left;
+}
+.stat-icone {
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-radius: 8;
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-max-width: 44;
+    -fx-max-height: 44;
+}
+.stat-icone .ikonli-font-icon {
+    -fx-icon-color: -esatic-bleu-fonce;
+    -fx-icon-size: 20px;
+}
+.stat-valeur {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a2d;
+}
+
+/* ---------- Statuts de presence ---------- */
+
+.badge {
+    -fx-padding: 2 10 2 10;
+    -fx-background-radius: 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.badge-present {
+    -fx-background-color: #e6f5ec;
+    -fx-text-fill: #1e7e43;
+}
+.badge-absent {
+    -fx-background-color: #fdeceb;
+    -fx-text-fill: #b8372b;
+}
+.compteur-appel {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a2d;
+}
+
+/* ---------- Connexion ---------- */
+
+.login-panneau {
+    -fx-background-color: -esatic-ardoise-fonce;
+    -fx-padding: 44 40 32 40;
+    -fx-spacing: 14;
+    -fx-pref-width: 380;
+    -fx-min-width: 380;
+}
+.login-panneau-titre {
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+.login-panneau-texte {
+    -fx-text-fill: #b8c6c9;
+    -fx-font-size: 13.5px;
+}
+.login-panneau-pied {
+    -fx-text-fill: #7f9397;
+    -fx-font-size: 12px;
+}
+.login-formulaire {
+    -fx-background-color: white;
+    -fx-padding: 40 64 40 64;
+    -fx-spacing: 6;
+}
+.login-titre {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2a2d;
+}
+.message-erreur {
+    -fx-text-fill: -color-danger-fg;
+    -fx-font-size: 12.5px;
+}
+
+/* ---------- Boites de dialogue ---------- */
+
+.formulaire {
+    -fx-spacing: 6;
+    -fx-padding: 4 4 0 4;
+}
+.formulaire .titre-formulaire {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 8 0;
+}

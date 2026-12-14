@@ -1,64 +1,48 @@
 package com.gestionpresences;
 
-import com.gestionpresences.ui.LoginFrame;
+import atlantafx.base.theme.PrimerLight;
+import com.gestionpresences.ui.Navigation;
 import com.gestionpresences.ui.ServiceFactory;
 import com.gestionpresences.ui.UiUtils;
 import com.gestionpresences.util.DataInitializer;
 import com.gestionpresences.util.DatabaseManager;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.stage.Stage;
 
-import com.formdev.flatlaf.FlatLaf;
-import com.formdev.flatlaf.FlatLightLaf;
+public class App extends Application {
 
-import javax.swing.*;
-import java.awt.*;
-import java.util.Map;
+    private ServiceFactory sf;
 
-public class App {
-
-    public static void main(String[] args) {
-        // Filet de securite : toute erreur non prevue est affichee au lieu de rester invisible
-        Thread.setDefaultUncaughtExceptionHandler((thread, e) -> {
-            e.printStackTrace();
-            SwingUtilities.invokeLater(() -> UiUtils.afficherErreurInattendue(null, e));
-        });
-
-        // Initialiser la base de donnees SQLite
+    @Override
+    public void init() {
+        // Initialiser la base de donnees SQLite et les donnees par defaut
         DatabaseManager.getInstance().initDatabase();
-
-        // Creer les services
-        ServiceFactory sf = new ServiceFactory();
-
-        // Initialiser les donnees par defaut
-        DataInitializer initializer = new DataInitializer(
+        sf = new ServiceFactory();
+        new DataInitializer(
             sf.getUtilisateurDAO(),
             sf.getClasseDAO(),
             sf.getMatiereDAO(),
             sf.getEtudiantDAO(),
             sf.getClasseMatiereDAO()
-        );
-        initializer.init();
-
-        // Lancer l'interface Swing
-        SwingUtilities.invokeLater(() -> {
-            installerTheme();
-            new LoginFrame(sf.getAuthService(), sf).setVisible(true);
-        });
+        ).init();
     }
 
-    /** Theme FlatLaf clair, avec le vert de l'application comme couleur d'accent. */
-    private static void installerTheme() {
-        FlatLaf.setGlobalExtraDefaults(Map.of("@accentColor", "#27AE60"));
-        if (!FlatLightLaf.setup()) {
-            System.err.println("FlatLaf indisponible, utilisation du theme Swing par defaut.");
-        }
-        UIManager.put("Button.arc", 8);
-        UIManager.put("Component.arc", 8);
-        UIManager.put("TextComponent.arc", 8);
-        UIManager.put("Table.rowHeight", 26);
-        UIManager.put("Table.showHorizontalLines", true);
-        UIManager.put("Table.intercellSpacing", new Dimension(0, 1));
-        UIManager.put("TableHeader.height", 28);
-        UIManager.put("TabbedPane.showTabSeparators", true);
-        UIManager.put("ScrollBar.showButtons", false);
+    @Override
+    public void start(Stage stage) {
+        // Filet de securite : toute erreur non prevue est affichee au lieu de rester invisible
+        Thread.setDefaultUncaughtExceptionHandler((thread, e) -> {
+            e.printStackTrace();
+            if (Platform.isFxApplicationThread()) UiUtils.erreurInattendue(e);
+            else Platform.runLater(() -> UiUtils.erreurInattendue(e));
+        });
+
+        // Theme AtlantaFX ; les couleurs ESATIC sont appliquees par css/style.css
+        Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
+        new Navigation(stage, sf).afficherConnexion();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
     }
 }
