@@ -3,6 +3,7 @@ package com.gestionpresences.ui.admin;
 import com.gestionpresences.model.Enseignant;
 import com.gestionpresences.model.Profil;
 import com.gestionpresences.ui.ServiceFactory;
+import com.gestionpresences.ui.UiUtils;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -85,9 +86,9 @@ public class EnseignantPanel extends JPanel {
             e.setEmail(emailField.getText().trim());
             e.setTelephone(telephoneField.getText().trim());
             e.setProfil(Profil.ENSEIGNANT);
-            sf.getEnseignantService().creerEnseignant(e, new String(mdpField.getPassword()));
+            boolean ok = UiUtils.executer(this, () -> sf.getEnseignantService().creerEnseignant(e, new String(mdpField.getPassword())));
             charger();
-            JOptionPane.showMessageDialog(this, "Enseignant ajoute avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Enseignant ajoute avec succes.");
         }
     }
 
@@ -116,9 +117,9 @@ public class EnseignantPanel extends JPanel {
             e.setPrenom(prenomField.getText().trim());
             e.setEmail(emailField.getText().trim());
             e.setTelephone(telephoneField.getText().trim());
-            sf.getEnseignantService().mettreAJour(e);
+            boolean ok = UiUtils.executer(this, () -> sf.getEnseignantService().mettreAJour(e));
             charger();
-            JOptionPane.showMessageDialog(this, "Enseignant modifie avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Enseignant modifie avec succes.");
         }
     }
 
@@ -127,9 +128,9 @@ public class EnseignantPanel extends JPanel {
         if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez un enseignant."); return; }
         int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cet enseignant ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            sf.getEnseignantService().supprimer(enseignants.get(row).getId());
+            boolean ok = UiUtils.executer(this, () -> sf.getEnseignantService().supprimer(enseignants.get(row).getId()));
             charger();
-            JOptionPane.showMessageDialog(this, "Enseignant supprime.");
+            if (ok) JOptionPane.showMessageDialog(this, "Enseignant supprime.");
         }
     }
 }

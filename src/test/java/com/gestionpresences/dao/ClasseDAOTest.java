@@ -1,7 +1,7 @@
 package com.gestionpresences.dao;
 
 import com.gestionpresences.model.Classe;
-import com.gestionpresences.util.DatabaseManager;
+import com.gestionpresences.testutil.TestDatabase;
 import org.junit.jupiter.api.*;
 
 import java.util.List;
@@ -15,8 +15,7 @@ class ClasseDAOTest {
 
     @BeforeAll
     static void setup() {
-        // La base SQLite sera creee dans le repertoire courant (presences.db)
-        DatabaseManager.getInstance().initDatabase();
+        TestDatabase.init();
         classeDAO = new ClasseDAO();
     }
 

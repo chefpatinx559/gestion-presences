@@ -20,6 +20,7 @@ public class FichePresenceService {
         fiche.setDateHeure(LocalDateTime.now());
         fiche.setEnseignantNom(enseignant.getNom());
         fiche.setEnseignantPrenom(enseignant.getPrenom());
+        fiche.setEnseignantId(enseignant.getId());
         fiche.setClasseNom(cm.getClasse().getNom());
         fiche.setMatiereNom(cm.getMatiere().getNom());
         fiche.setClasseMatiere(cm);

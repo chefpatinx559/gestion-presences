@@ -92,11 +92,50 @@ public class ClasseMatiereDAO {
         }
     }
 
+    /**
+     * Supprime l'affectation. Les fiches de presence deja faites sont conservees :
+     * elles gardent leurs informations (classe, matiere, enseignant) mais ne pointent plus
+     * vers l'affectation supprimee.
+     */
     public void delete(Long id) {
+        try (Connection conn = db.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement detach = conn.prepareStatement(
+                         "UPDATE fiche_presence SET classe_matiere_id=NULL WHERE classe_matiere_id=?");
+                 PreparedStatement ps = conn.prepareStatement("DELETE FROM classe_matiere WHERE id=?")) {
+                detach.setLong(1, id);
+                detach.executeUpdate();
+                ps.setLong(1, id);
+                ps.executeUpdate();
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public int countByClasse(Long classeId) {
+        return count("SELECT COUNT(*) FROM classe_matiere WHERE classe_id=?", classeId);
+    }
+
+    public int countByMatiere(Long matiereId) {
+        return count("SELECT COUNT(*) FROM classe_matiere WHERE matiere_id=?", matiereId);
+    }
+
+    public int countByEnseignant(Long enseignantId) {
+        return count("SELECT COUNT(*) FROM classe_matiere WHERE enseignant_id=?", enseignantId);
+    }
+
+    private int count(String sql, Long id) {
         try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement("DELETE FROM classe_matiere WHERE id=?")) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, id);
-            ps.executeUpdate();
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

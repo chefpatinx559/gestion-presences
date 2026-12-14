@@ -18,7 +18,7 @@ public class EtudiantDAO {
         e.setNom(rs.getString("nom"));
         e.setPrenom(rs.getString("prenom"));
         e.setNumeroMatricule(rs.getString("numero_matricule"));
-        e.setClasseId(rs.getLong("classe_id"));
+        e.setClasseId(JdbcUtils.getNullableLong(rs, "classe_id"));
         return e;
     }
 
@@ -28,12 +28,15 @@ public class EtudiantDAO {
         e.setNom(rs.getString("e_nom"));
         e.setPrenom(rs.getString("e_prenom"));
         e.setNumeroMatricule(rs.getString("e_matricule"));
-        e.setClasseId(rs.getLong("e_classe_id"));
-        Classe c = new Classe();
-        c.setId(rs.getLong("c_id"));
-        c.setNom(rs.getString("c_nom"));
-        c.setNiveau(rs.getString("c_niveau"));
-        e.setClasse(c);
+        e.setClasseId(JdbcUtils.getNullableLong(rs, "e_classe_id"));
+        Long classeId = JdbcUtils.getNullableLong(rs, "c_id");
+        if (classeId != null) {
+            Classe c = new Classe();
+            c.setId(classeId);
+            c.setNom(rs.getString("c_nom"));
+            c.setNiveau(rs.getString("c_niveau"));
+            e.setClasse(c);
+        }
         return e;
     }
 
@@ -124,6 +127,18 @@ public class EtudiantDAO {
             throw new RuntimeException(e);
         }
         return list;
+    }
+
+    public int countByClasse(Long classeId) {
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM etudiant WHERE classe_id=?")) {
+            ps.setLong(1, classeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public Etudiant findByMatricule(String matricule) {

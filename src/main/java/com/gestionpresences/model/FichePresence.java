@@ -13,6 +13,7 @@ public class FichePresence {
     private String classeNom;
     private String matiereNom;
     private Boolean validee = true;
+    private Long enseignantId;
     private Long classeMatiereId;
     private ClasseMatiere classeMatiere;
     private List<LignePresence> lignesPresence = new ArrayList<>();
@@ -39,6 +40,9 @@ public class FichePresence {
 
     public Boolean getValidee() { return validee; }
     public void setValidee(Boolean validee) { this.validee = validee; }
+
+    public Long getEnseignantId() { return enseignantId; }
+    public void setEnseignantId(Long enseignantId) { this.enseignantId = enseignantId; }
 
     public Long getClasseMatiereId() { return classeMatiereId; }
     public void setClasseMatiereId(Long classeMatiereId) { this.classeMatiereId = classeMatiereId; }

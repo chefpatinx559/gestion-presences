@@ -9,7 +9,9 @@ import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class FichePresenceDAO {
 
@@ -25,7 +27,8 @@ public class FichePresenceDAO {
         f.setClasseNom(rs.getString("classe_nom"));
         f.setMatiereNom(rs.getString("matiere_nom"));
         f.setValidee(rs.getInt("validee") == 1);
-        f.setClasseMatiereId(rs.getLong("classe_matiere_id"));
+        f.setEnseignantId(JdbcUtils.getNullableLong(rs, "enseignant_id"));
+        f.setClasseMatiereId(JdbcUtils.getNullableLong(rs, "classe_matiere_id"));
         return f;
     }
 
@@ -41,59 +44,87 @@ public class FichePresenceDAO {
     }
 
     public void save(FichePresence fiche) {
-        String sqlFiche = "INSERT INTO fiche_presence (date_heure, enseignant_nom, enseignant_prenom, classe_nom, matiere_nom, validee, classe_matiere_id) VALUES (?,?,?,?,?,?,?)";
+        String sqlFiche = "INSERT INTO fiche_presence (date_heure, enseignant_nom, enseignant_prenom, classe_nom, matiere_nom, validee, enseignant_id, classe_matiere_id) VALUES (?,?,?,?,?,?,?,?)";
         String sqlLigne = "INSERT INTO ligne_presence (etudiant_nom, etudiant_prenom, numero_matricule, statut, fiche_presence_id) VALUES (?,?,?,?,?)";
 
         try (Connection conn = db.getConnection()) {
             conn.setAutoCommit(false);
-            try (PreparedStatement ps = conn.prepareStatement(sqlFiche, Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, fiche.getDateHeure().format(FORMATTER));
-                ps.setString(2, fiche.getEnseignantNom());
-                ps.setString(3, fiche.getEnseignantPrenom());
-                ps.setString(4, fiche.getClasseNom());
-                ps.setString(5, fiche.getMatiereNom());
-                ps.setInt(6, fiche.getValidee() ? 1 : 0);
-                if (fiche.getClasseMatiereId() != null) ps.setLong(7, fiche.getClasseMatiereId());
-                else ps.setNull(7, Types.INTEGER);
-                ps.executeUpdate();
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    if (keys.next()) fiche.setId(keys.getLong(1));
-                }
-            }
-
-            try (PreparedStatement ps = conn.prepareStatement(sqlLigne, Statement.RETURN_GENERATED_KEYS)) {
-                for (LignePresence ligne : fiche.getLignesPresence()) {
-                    ps.setString(1, ligne.getEtudiantNom());
-                    ps.setString(2, ligne.getEtudiantPrenom());
-                    ps.setString(3, ligne.getNumeroMatricule());
-                    ps.setString(4, ligne.getStatut().name());
-                    ps.setLong(5, fiche.getId());
+            try {
+                try (PreparedStatement ps = conn.prepareStatement(sqlFiche, Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setString(1, fiche.getDateHeure().format(FORMATTER));
+                    ps.setString(2, fiche.getEnseignantNom());
+                    ps.setString(3, fiche.getEnseignantPrenom());
+                    ps.setString(4, fiche.getClasseNom());
+                    ps.setString(5, fiche.getMatiereNom());
+                    ps.setInt(6, fiche.getValidee() ? 1 : 0);
+                    if (fiche.getEnseignantId() != null) ps.setLong(7, fiche.getEnseignantId());
+                    else ps.setNull(7, Types.INTEGER);
+                    if (fiche.getClasseMatiereId() != null) ps.setLong(8, fiche.getClasseMatiereId());
+                    else ps.setNull(8, Types.INTEGER);
                     ps.executeUpdate();
                     try (ResultSet keys = ps.getGeneratedKeys()) {
-                        if (keys.next()) ligne.setId(keys.getLong(1));
+                        if (keys.next()) fiche.setId(keys.getLong(1));
                     }
-                    ligne.setFichePresenceId(fiche.getId());
                 }
+
+                try (PreparedStatement ps = conn.prepareStatement(sqlLigne, Statement.RETURN_GENERATED_KEYS)) {
+                    for (LignePresence ligne : fiche.getLignesPresence()) {
+                        ps.setString(1, ligne.getEtudiantNom());
+                        ps.setString(2, ligne.getEtudiantPrenom());
+                        ps.setString(3, ligne.getNumeroMatricule());
+                        ps.setString(4, ligne.getStatut().name());
+                        ps.setLong(5, fiche.getId());
+                        ps.executeUpdate();
+                        try (ResultSet keys = ps.getGeneratedKeys()) {
+                            if (keys.next()) ligne.setId(keys.getLong(1));
+                        }
+                        ligne.setFichePresenceId(fiche.getId());
+                    }
+                }
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
             }
-            conn.commit();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
+    /**
+     * Fiches de l'enseignant qui a fait l'appel, avec leurs lignes
+     * (necessaires pour les totaux presents / total affiches dans l'historique).
+     */
     public List<FichePresence> findByEnseignant(Long enseignantId) {
         List<FichePresence> list = new ArrayList<>();
-        String sql = """
-            SELECT f.* FROM fiche_presence f
-            JOIN classe_matiere cm ON f.classe_matiere_id=cm.id
-            WHERE cm.enseignant_id=?
-            ORDER BY f.date_heure DESC
+        Map<Long, FichePresence> parId = new HashMap<>();
+        String sqlFiches = "SELECT * FROM fiche_presence WHERE enseignant_id=? ORDER BY date_heure DESC";
+        String sqlLignes = """
+            SELECT l.* FROM ligne_presence l
+            JOIN fiche_presence f ON l.fiche_presence_id=f.id
+            WHERE f.enseignant_id=?
+            ORDER BY l.id
         """;
-        try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, enseignantId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) list.add(mapRow(rs));
+        try (Connection conn = db.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(sqlFiches)) {
+                ps.setLong(1, enseignantId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        FichePresence f = mapRow(rs);
+                        list.add(f);
+                        parId.put(f.getId(), f);
+                    }
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sqlLignes)) {
+                ps.setLong(1, enseignantId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        LignePresence l = mapLigneRow(rs);
+                        FichePresence f = parId.get(l.getFichePresenceId());
+                        if (f != null) f.getLignesPresence().add(l);
+                    }
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -115,7 +146,7 @@ public class FichePresenceDAO {
 
         if (fiche != null) {
             try (Connection conn = db.getConnection();
-                 PreparedStatement ps = conn.prepareStatement("SELECT * FROM ligne_presence WHERE fiche_presence_id=?")) {
+                 PreparedStatement ps = conn.prepareStatement("SELECT * FROM ligne_presence WHERE fiche_presence_id=? ORDER BY id")) {
                 ps.setLong(1, ficheId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) fiche.getLignesPresence().add(mapLigneRow(rs));

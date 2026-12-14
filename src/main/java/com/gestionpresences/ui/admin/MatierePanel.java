@@ -2,6 +2,7 @@ package com.gestionpresences.ui.admin;
 
 import com.gestionpresences.model.Matiere;
 import com.gestionpresences.ui.ServiceFactory;
+import com.gestionpresences.ui.UiUtils;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -70,9 +71,9 @@ public class MatierePanel extends JPanel {
             Matiere m = new Matiere();
             m.setNom(nomField.getText().trim());
             m.setCode(codeField.getText().trim());
-            sf.getMatiereService().creer(m);
+            boolean ok = UiUtils.executer(this, () -> sf.getMatiereService().creer(m));
             charger();
-            JOptionPane.showMessageDialog(this, "Matiere ajoutee avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Matiere ajoutee avec succes.");
         }
     }
 
@@ -91,9 +92,9 @@ public class MatierePanel extends JPanel {
         if (result == JOptionPane.OK_OPTION) {
             m.setNom(nomField.getText().trim());
             m.setCode(codeField.getText().trim());
-            sf.getMatiereService().mettreAJour(m);
+            boolean ok = UiUtils.executer(this, () -> sf.getMatiereService().mettreAJour(m));
             charger();
-            JOptionPane.showMessageDialog(this, "Matiere modifiee avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Matiere modifiee avec succes.");
         }
     }
 
@@ -102,9 +103,9 @@ public class MatierePanel extends JPanel {
         if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une matiere."); return; }
         int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cette matiere ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            sf.getMatiereService().supprimer(matieres.get(row).getId());
+            boolean ok = UiUtils.executer(this, () -> sf.getMatiereService().supprimer(matieres.get(row).getId()));
             charger();
-            JOptionPane.showMessageDialog(this, "Matiere supprimee.");
+            if (ok) JOptionPane.showMessageDialog(this, "Matiere supprimee.");
         }
     }
 }

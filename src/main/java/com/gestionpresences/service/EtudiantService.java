@@ -14,10 +14,12 @@ public class EtudiantService {
     }
 
     public void creerEtudiant(Etudiant e) {
+        valider(e);
         etudiantDAO.save(e);
     }
 
     public void mettreAJour(Etudiant e) {
+        valider(e);
         etudiantDAO.update(e);
     }
 
@@ -35,5 +37,16 @@ public class EtudiantService {
 
     public Etudiant findById(Long id) {
         return etudiantDAO.findById(id);
+    }
+
+    private void valider(Etudiant e) {
+        Validation.obligatoire(e.getNom(), "Nom");
+        Validation.obligatoire(e.getPrenom(), "Prenom");
+        Validation.obligatoire(e.getNumeroMatricule(), "Matricule");
+        Etudiant existant = etudiantDAO.findByMatricule(e.getNumeroMatricule());
+        if (existant != null && Validation.estUnAutre(existant.getId(), e.getId())) {
+            throw new MetierException("Le matricule \"" + e.getNumeroMatricule() + "\" est deja attribue a "
+                    + existant.getFullName() + ".");
+        }
     }
 }

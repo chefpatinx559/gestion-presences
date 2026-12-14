@@ -3,6 +3,7 @@ package com.gestionpresences.ui.admin;
 import com.gestionpresences.model.Classe;
 import com.gestionpresences.model.Etudiant;
 import com.gestionpresences.ui.ServiceFactory;
+import com.gestionpresences.ui.UiUtils;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -84,9 +85,9 @@ public class EtudiantPanel extends JPanel {
             e.setNumeroMatricule(matriculeField.getText().trim());
             Classe selectedClasse = (Classe) classeCombo.getSelectedItem();
             if (selectedClasse != null) e.setClasse(selectedClasse);
-            sf.getEtudiantService().creerEtudiant(e);
+            boolean ok = UiUtils.executer(this, () -> sf.getEtudiantService().creerEtudiant(e));
             charger();
-            JOptionPane.showMessageDialog(this, "Etudiant ajoute avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Etudiant ajoute avec succes.");
         }
     }
 
@@ -120,9 +121,9 @@ public class EtudiantPanel extends JPanel {
             Classe selectedClasse = (Classe) classeCombo.getSelectedItem();
             if (selectedClasse != null) e.setClasse(selectedClasse);
             else { e.setClasse(null); e.setClasseId(null); }
-            sf.getEtudiantService().mettreAJour(e);
+            boolean ok = UiUtils.executer(this, () -> sf.getEtudiantService().mettreAJour(e));
             charger();
-            JOptionPane.showMessageDialog(this, "Etudiant modifie avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Etudiant modifie avec succes.");
         }
     }
 
@@ -131,9 +132,9 @@ public class EtudiantPanel extends JPanel {
         if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez un etudiant."); return; }
         int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cet etudiant ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            sf.getEtudiantService().supprimer(etudiants.get(row).getId());
+            boolean ok = UiUtils.executer(this, () -> sf.getEtudiantService().supprimer(etudiants.get(row).getId()));
             charger();
-            JOptionPane.showMessageDialog(this, "Etudiant supprime.");
+            if (ok) JOptionPane.showMessageDialog(this, "Etudiant supprime.");
         }
     }
 }

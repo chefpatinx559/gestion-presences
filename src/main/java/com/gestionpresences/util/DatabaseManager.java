@@ -2,15 +2,22 @@ package com.gestionpresences.util;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DatabaseManager {
 
-    private static final String DB_URL = "jdbc:sqlite:presences.db";
-    private static DatabaseManager instance;
+    /** Propriete systeme permettant de choisir une autre base (ex : base de test). */
+    public static final String DB_URL_PROPERTY = "gestionpresences.db.url";
+    private static final String DEFAULT_DB_URL = "jdbc:sqlite:presences.db";
 
-    private DatabaseManager() {}
+    private static DatabaseManager instance;
+    private final String dbUrl;
+
+    private DatabaseManager() {
+        this.dbUrl = System.getProperty(DB_URL_PROPERTY, DEFAULT_DB_URL);
+    }
 
     public static synchronized DatabaseManager getInstance() {
         if (instance == null) {
@@ -19,9 +26,15 @@ public class DatabaseManager {
         return instance;
     }
 
+    public String getDbUrl() {
+        return dbUrl;
+    }
+
     public Connection getConnection() throws SQLException {
-        Connection conn = DriverManager.getConnection(DB_URL);
-        conn.createStatement().execute("PRAGMA foreign_keys = ON");
+        Connection conn = DriverManager.getConnection(dbUrl);
+        try (Statement st = conn.createStatement()) {
+            st.execute("PRAGMA foreign_keys = ON");
+        }
         return conn;
     }
 
@@ -91,6 +104,7 @@ public class DatabaseManager {
                     classe_nom TEXT,
                     matiere_nom TEXT,
                     validee INTEGER DEFAULT 1,
+                    enseignant_id INTEGER,
                     classe_matiere_id INTEGER,
                     FOREIGN KEY (classe_matiere_id) REFERENCES classe_matiere(id)
                 )
@@ -108,8 +122,29 @@ public class DatabaseManager {
                 )
             """);
 
+            migrerFichePresenceEnseignantId(conn, stmt);
+
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de l'initialisation de la base de donnees", e);
+        }
+    }
+
+    /**
+     * Les bases creees avant l'ajout de fiche_presence.enseignant_id n'ont pas cette colonne :
+     * on l'ajoute et on la remplit a partir de l'affectation de chaque fiche.
+     */
+    private void migrerFichePresenceEnseignantId(Connection conn, Statement stmt) throws SQLException {
+        boolean colonnePresente = false;
+        try (ResultSet rs = conn.getMetaData().getColumns(null, null, "fiche_presence", "enseignant_id")) {
+            colonnePresente = rs.next();
+        }
+        if (!colonnePresente) {
+            stmt.execute("ALTER TABLE fiche_presence ADD COLUMN enseignant_id INTEGER");
+            stmt.execute("""
+                UPDATE fiche_presence SET enseignant_id =
+                    (SELECT cm.enseignant_id FROM classe_matiere cm WHERE cm.id = fiche_presence.classe_matiere_id)
+                WHERE enseignant_id IS NULL
+            """);
         }
     }
 }

@@ -5,6 +5,7 @@ import com.gestionpresences.model.ClasseMatiere;
 import com.gestionpresences.model.Enseignant;
 import com.gestionpresences.model.Matiere;
 import com.gestionpresences.ui.ServiceFactory;
+import com.gestionpresences.ui.UiUtils;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -100,9 +101,9 @@ public class AffectationPanel extends JPanel {
             return;
         }
 
-        sf.getClasseMatiereService().affecter(classe.getId(), matiere.getId(), enseignant.getId());
+        boolean ok = UiUtils.executer(this, () -> sf.getClasseMatiereService().affecter(classe.getId(), matiere.getId(), enseignant.getId()));
         charger();
-        JOptionPane.showMessageDialog(this, "Affectation enregistree avec succes.");
+        if (ok) JOptionPane.showMessageDialog(this, "Affectation enregistree avec succes.");
     }
 
     private void supprimer() {
@@ -110,9 +111,9 @@ public class AffectationPanel extends JPanel {
         if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une affectation."); return; }
         int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cette affectation ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            sf.getClasseMatiereService().supprimerAffectation(affectations.get(row).getId());
+            boolean ok = UiUtils.executer(this, () -> sf.getClasseMatiereService().supprimerAffectation(affectations.get(row).getId()));
             charger();
-            JOptionPane.showMessageDialog(this, "Affectation supprimee.");
+            if (ok) JOptionPane.showMessageDialog(this, "Affectation supprimee.");
         }
     }
 }

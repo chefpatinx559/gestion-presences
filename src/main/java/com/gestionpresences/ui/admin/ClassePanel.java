@@ -2,6 +2,7 @@ package com.gestionpresences.ui.admin;
 
 import com.gestionpresences.model.Classe;
 import com.gestionpresences.ui.ServiceFactory;
+import com.gestionpresences.ui.UiUtils;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -70,9 +71,9 @@ public class ClassePanel extends JPanel {
             Classe c = new Classe();
             c.setNom(nomField.getText().trim());
             c.setNiveau(niveauField.getText().trim());
-            sf.getClasseService().creer(c);
+            boolean ok = UiUtils.executer(this, () -> sf.getClasseService().creer(c));
             charger();
-            JOptionPane.showMessageDialog(this, "Classe ajoutee avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Classe ajoutee avec succes.");
         }
     }
 
@@ -91,9 +92,9 @@ public class ClassePanel extends JPanel {
         if (result == JOptionPane.OK_OPTION) {
             c.setNom(nomField.getText().trim());
             c.setNiveau(niveauField.getText().trim());
-            sf.getClasseService().mettreAJour(c);
+            boolean ok = UiUtils.executer(this, () -> sf.getClasseService().mettreAJour(c));
             charger();
-            JOptionPane.showMessageDialog(this, "Classe modifiee avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Classe modifiee avec succes.");
         }
     }
 
@@ -102,9 +103,9 @@ public class ClassePanel extends JPanel {
         if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une classe."); return; }
         int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cette classe ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            sf.getClasseService().supprimer(classes.get(row).getId());
+            boolean ok = UiUtils.executer(this, () -> sf.getClasseService().supprimer(classes.get(row).getId()));
             charger();
-            JOptionPane.showMessageDialog(this, "Classe supprimee.");
+            if (ok) JOptionPane.showMessageDialog(this, "Classe supprimee.");
         }
     }
 }

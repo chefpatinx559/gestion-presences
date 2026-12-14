@@ -13,10 +13,10 @@ public class ServiceFactory {
     private final FichePresenceDAO fichePresenceDAO = new FichePresenceDAO();
 
     private final AuthService authService = new AuthService(utilisateurDAO);
-    private final ClasseService classeService = new ClasseService(classeDAO);
-    private final MatiereService matiereService = new MatiereService(matiereDAO);
+    private final ClasseService classeService = new ClasseService(classeDAO, etudiantDAO, classeMatiereDAO);
+    private final MatiereService matiereService = new MatiereService(matiereDAO, classeMatiereDAO);
     private final EtudiantService etudiantService = new EtudiantService(etudiantDAO);
-    private final EnseignantService enseignantService = new EnseignantService(utilisateurDAO);
+    private final EnseignantService enseignantService = new EnseignantService(utilisateurDAO, classeMatiereDAO);
     private final ClasseMatiereService classeMatiereService = new ClasseMatiereService(classeMatiereDAO, utilisateurDAO);
     private final FichePresenceService fichePresenceService = new FichePresenceService(fichePresenceDAO);
     private final ExportService exportService = new ExportService();

@@ -3,6 +3,7 @@ package com.gestionpresences.ui.enseignant;
 import com.gestionpresences.dto.LigneAppelDTO;
 import com.gestionpresences.model.*;
 import com.gestionpresences.ui.ServiceFactory;
+import com.gestionpresences.ui.UiUtils;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -121,7 +122,9 @@ public class AppelPanel extends JPanel {
             return;
         }
 
-        sf.getFichePresenceService().enregistrerFiche(cm, enseignant, lignesAppel);
+        if (!UiUtils.executer(this, () -> sf.getFichePresenceService().enregistrerFiche(cm, enseignant, lignesAppel))) {
+            return;
+        }
 
         long presents = lignesAppel.stream().filter(LigneAppelDTO::isPresent).count();
         JOptionPane.showMessageDialog(this,

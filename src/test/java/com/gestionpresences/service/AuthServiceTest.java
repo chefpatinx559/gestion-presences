@@ -4,7 +4,7 @@ import com.gestionpresences.dao.UtilisateurDAO;
 import com.gestionpresences.model.Administrateur;
 import com.gestionpresences.model.Profil;
 import com.gestionpresences.model.Utilisateur;
-import com.gestionpresences.util.DatabaseManager;
+import com.gestionpresences.testutil.TestDatabase;
 import com.gestionpresences.util.PasswordUtil;
 import org.junit.jupiter.api.*;
 
@@ -18,7 +18,7 @@ class AuthServiceTest {
 
     @BeforeAll
     static void setup() {
-        DatabaseManager.getInstance().initDatabase();
+        TestDatabase.init();
         utilisateurDAO = new UtilisateurDAO();
         authService = new AuthService(utilisateurDAO);
 
