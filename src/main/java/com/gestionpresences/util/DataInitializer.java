@@ -112,7 +112,8 @@ public class DataInitializer {
             {"Sekongo", "Dotana Moussa", "26-ESATIC0295QS"},
             {"Soro", "Dodjo Raphaël", "26-ESATIC0210VI"},
             {"Soumahoro", "Fatim Désirée Donalde Roxane", "26-ESATIC0254EG"},
-            {"Tiehi", "Ella Michelle Désirée", "26-ESATIC0273UP"}
+            {"Tiehi", "Ella Michelle Désirée", "26-ESATIC0273UP"},
+            
         };
         for (String[] e : etudiantsL3) {
             Etudiant et = new Etudiant();
