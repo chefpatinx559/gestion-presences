@@ -9,6 +9,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.gestionpresences.service.MetierException;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -79,6 +82,36 @@ class FichePresenceDAOTest {
 
         assertEquals(1, sf.getFichePresenceService().getFichesByEnseignant(prof1.getId()).size());
         assertTrue(sf.getFichePresenceService().getFichesByEnseignant(prof2.getId()).isEmpty());
+    }
+
+    @Test
+    void secondAppelDeLaClasseRefuseAvantDeuxHeures() {
+        LigneAppelDTO a = new LigneAppelDTO(1L, "A", "Eleve", "M1");
+        assertThrows(MetierException.class,
+                () -> sf.getFichePresenceService().enregistrerFiche(affectation, prof1, List.of(a)));
+        assertEquals(1, sf.getFichePresenceService().getFichesByEnseignant(prof1.getId()).size());
+    }
+
+    @Test
+    void autreMatiereDeLaMemeClasseAussiBloquee() {
+        Matiere autre = new Matiere();
+        autre.setNom("Autre");
+        autre.setCode("AUT-" + System.nanoTime());
+        sf.getMatiereService().creer(autre);
+        sf.getClasseMatiereService().affecter(classe.getId(), autre.getId(), prof2.getId());
+        ClasseMatiere cm = sf.getClasseMatiereService().findByClasseAndMatiere(classe.getId(), autre.getId());
+
+        LigneAppelDTO a = new LigneAppelDTO(1L, "A", "Eleve", "M1");
+        assertThrows(MetierException.class,
+                () -> sf.getFichePresenceService().enregistrerFiche(cm, prof2, List.of(a)));
+    }
+
+    @Test
+    void appelPossibleDeuxHeuresApres() {
+        LocalDateTime maintenant = LocalDateTime.now();
+        assertNotNull(sf.getFichePresenceService().prochainAppelPossible(classe, maintenant));
+        assertNotNull(sf.getFichePresenceService().prochainAppelPossible(classe, maintenant.plusMinutes(119)));
+        assertNull(sf.getFichePresenceService().prochainAppelPossible(classe, maintenant.plusHours(2).plusSeconds(1)));
     }
 
     @Test

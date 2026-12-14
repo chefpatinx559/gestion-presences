@@ -92,6 +92,30 @@ public class FichePresenceDAO {
     }
 
     /**
+     * Date du dernier appel fait pour cette classe (toutes matieres confondues) depuis {@code depuis},
+     * ou null s'il n'y en a pas. Les fiches dont l'affectation a ete supprimee sont retrouvees par le nom de classe.
+     */
+    public LocalDateTime findDernierAppelClasseDepuis(Long classeId, String classeNom, LocalDateTime depuis) {
+        String sql = """
+            SELECT MAX(f.date_heure) FROM fiche_presence f
+            LEFT JOIN classe_matiere cm ON f.classe_matiere_id=cm.id
+            WHERE (cm.classe_id=? OR f.classe_nom=?) AND f.date_heure>=?
+        """;
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, classeId);
+            ps.setString(2, classeNom);
+            ps.setString(3, depuis.format(FORMATTER));
+            try (ResultSet rs = ps.executeQuery()) {
+                String max = rs.next() ? rs.getString(1) : null;
+                return max == null ? null : LocalDateTime.parse(max, FORMATTER);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
      * Fiches de l'enseignant qui a fait l'appel, avec leurs lignes
      * (necessaires pour les totaux presents / total affiches dans l'historique).
      */

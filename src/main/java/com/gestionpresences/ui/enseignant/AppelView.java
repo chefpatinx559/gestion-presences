@@ -19,6 +19,7 @@ import javafx.scene.layout.VBox;
 import org.kordamp.ikonli.feather.Feather;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -35,6 +36,10 @@ public class AppelView extends VBox {
     private final ComboBox<Matiere> matiereCombo = new ComboBox<>();
     private final TableView<LigneAppel> table = new TableView<>();
     private final Label compteur = new Label();
+    private final Label consigne = Composants.discret(CONSIGNE);
+    private final BooleanProperty appelIndisponible = new SimpleBooleanProperty(false);
+
+    private static final String CONSIGNE = "Cochez les étudiants présents, puis validez.";
 
     /** Une ligne du tableau d'appel : l'etudiant et sa case "Present". */
     private static class LigneAppel {
@@ -91,8 +96,8 @@ public class AppelView extends VBox {
 
         Button valider = Composants.bouton("Valider l'appel", Feather.SAVE, Styles.ACCENT);
         valider.setOnAction(e -> validerAppel());
-        valider.disableProperty().bind(javafx.beans.binding.Bindings.isEmpty(table.getItems()));
-        HBox pied = new HBox(Composants.discret("Cochez les étudiants présents, puis validez."), new Spacer(), valider);
+        valider.disableProperty().bind(javafx.beans.binding.Bindings.isEmpty(table.getItems()).or(appelIndisponible));
+        HBox pied = new HBox(consigne, new Spacer(), valider);
         pied.setAlignment(Pos.CENTER_LEFT);
 
         VBox carteAppel = Composants.carte(barre, table, pied);
@@ -137,7 +142,22 @@ public class AppelView extends VBox {
                 table.getItems().add(ligne);
             }
         }
+        majDisponibilite();
         majCompteur();
+    }
+
+    /** Grise la validation si un appel a deja ete fait pour cette classe il y a moins de 2 h. */
+    private void majDisponibilite() {
+        Classe classe = classeCombo.getValue();
+        String motif = classe == null ? null
+                : sf.getFichePresenceService().motifAppelIndisponible(classe, LocalDateTime.now());
+        appelIndisponible.set(motif != null);
+        consigne.setText(motif != null ? motif : CONSIGNE);
+        if (motif != null) {
+            if (!consigne.getStyleClass().contains(Styles.WARNING)) consigne.getStyleClass().add(Styles.WARNING);
+        } else {
+            consigne.getStyleClass().remove(Styles.WARNING);
+        }
     }
 
     private void cocherTout(boolean present) {
