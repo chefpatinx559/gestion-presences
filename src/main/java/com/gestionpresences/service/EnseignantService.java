@@ -3,36 +3,32 @@ package com.gestionpresences.service;
 import com.gestionpresences.dao.UtilisateurDAO;
 import com.gestionpresences.model.Enseignant;
 import com.gestionpresences.model.Utilisateur;
-import com.gestionpresences.util.BCryptUtil;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+import com.gestionpresences.util.PasswordUtil;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
-@ApplicationScoped
 public class EnseignantService {
 
-    @Inject
-    private UtilisateurDAO utilisateurDAO;
+    private final UtilisateurDAO utilisateurDAO;
 
-    @Transactional
+    public EnseignantService(UtilisateurDAO utilisateurDAO) {
+        this.utilisateurDAO = utilisateurDAO;
+    }
+
     public void creerEnseignant(Enseignant e, String mdpEnClair) {
-        e.setMotDePasse(BCryptUtil.hashPassword(mdpEnClair));
+        String sel = PasswordUtil.generateSalt();
+        e.setSel(sel);
+        e.setMotDePasse(PasswordUtil.hashPassword(mdpEnClair, sel));
         utilisateurDAO.save(e);
     }
 
-    @Transactional
     public void mettreAJour(Enseignant e) {
         utilisateurDAO.update(e);
     }
 
-    @Transactional
     public void supprimer(Long id) {
-        Utilisateur u = utilisateurDAO.findById(id);
-        if (u != null) {
-            utilisateurDAO.delete(u);
-        }
+        utilisateurDAO.delete(id);
     }
 
     public List<Enseignant> findAll() {

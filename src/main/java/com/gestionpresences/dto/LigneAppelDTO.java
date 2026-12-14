@@ -1,10 +1,6 @@
 package com.gestionpresences.dto;
 
-import java.io.Serializable;
-
-public class LigneAppelDTO implements Serializable {
-
-    private static final long serialVersionUID = 1L;
+public class LigneAppelDTO {
 
     private Long id;
     private String nom;

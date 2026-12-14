@@ -1,50 +1,44 @@
-// src/main/java/com/gestionpresences/model/ClasseMatiere.java
 package com.gestionpresences.model;
 
-import jakarta.persistence.*;
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
+public class ClasseMatiere {
 
-@Entity
-@Table(name = "classe_matiere", uniqueConstraints = @UniqueConstraint(columnNames = {"classe_id", "matiere_id"}))
-public class ClasseMatiere implements Serializable {
-
-    private static final long serialVersionUID = 1L;
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @ManyToOne
-    @JoinColumn(name = "classe_id", nullable = false)
+    private Long classeId;
+    private Long matiereId;
+    private Long enseignantId;
     private Classe classe;
-
-    @ManyToOne
-    @JoinColumn(name = "matiere_id", nullable = false)
     private Matiere matiere;
-
-    @ManyToOne
-    @JoinColumn(name = "enseignant_id", nullable = false)
     private Utilisateur enseignant;
-
-    @OneToMany(mappedBy = "classeMatiere", cascade = CascadeType.ALL)
-    private List<FichePresence> fiches = new ArrayList<>();
 
     public ClasseMatiere() {}
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
+    public Long getClasseId() { return classeId; }
+    public void setClasseId(Long classeId) { this.classeId = classeId; }
+
+    public Long getMatiereId() { return matiereId; }
+    public void setMatiereId(Long matiereId) { this.matiereId = matiereId; }
+
+    public Long getEnseignantId() { return enseignantId; }
+    public void setEnseignantId(Long enseignantId) { this.enseignantId = enseignantId; }
+
     public Classe getClasse() { return classe; }
-    public void setClasse(Classe classe) { this.classe = classe; }
+    public void setClasse(Classe classe) {
+        this.classe = classe;
+        if (classe != null) this.classeId = classe.getId();
+    }
 
     public Matiere getMatiere() { return matiere; }
-    public void setMatiere(Matiere matiere) { this.matiere = matiere; }
+    public void setMatiere(Matiere matiere) {
+        this.matiere = matiere;
+        if (matiere != null) this.matiereId = matiere.getId();
+    }
 
     public Utilisateur getEnseignant() { return enseignant; }
-    public void setEnseignant(Utilisateur enseignant) { this.enseignant = enseignant; }
-
-    public List<FichePresence> getFiches() { return fiches; }
-    public void setFiches(List<FichePresence> fiches) { this.fiches = fiches; }
+    public void setEnseignant(Utilisateur enseignant) {
+        this.enseignant = enseignant;
+        if (enseignant != null) this.enseignantId = enseignant.getId();
+    }
 }

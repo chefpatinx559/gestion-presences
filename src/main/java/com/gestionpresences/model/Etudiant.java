@@ -1,30 +1,12 @@
-// src/main/java/com/gestionpresences/model/Etudiant.java
 package com.gestionpresences.model;
 
-import jakarta.persistence.*;
-import java.io.Serializable;
+public class Etudiant {
 
-@Entity
-@Table(name = "etudiant")
-public class Etudiant implements Serializable {
-
-    private static final long serialVersionUID = 1L;
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = false)
     private String nom;
-
-    @Column(nullable = false)
     private String prenom;
-
-    @Column(unique = true, nullable = false)
     private String numeroMatricule;
-
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "classe_id")
+    private Long classeId;
     private Classe classe;
 
     public Etudiant() {}
@@ -45,6 +27,12 @@ public class Etudiant implements Serializable {
     public String getNumeroMatricule() { return numeroMatricule; }
     public void setNumeroMatricule(String numeroMatricule) { this.numeroMatricule = numeroMatricule; }
 
+    public Long getClasseId() { return classeId; }
+    public void setClasseId(Long classeId) { this.classeId = classeId; }
+
     public Classe getClasse() { return classe; }
-    public void setClasse(Classe classe) { this.classe = classe; }
+    public void setClasse(Classe classe) {
+        this.classe = classe;
+        if (classe != null) this.classeId = classe.getId();
+    }
 }

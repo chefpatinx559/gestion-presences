@@ -2,33 +2,27 @@ package com.gestionpresences.service;
 
 import com.gestionpresences.dao.MatiereDAO;
 import com.gestionpresences.model.Matiere;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+
 import java.util.List;
 
-@ApplicationScoped
 public class MatiereService {
 
-    @Inject
-    private MatiereDAO matiereDAO;
+    private final MatiereDAO matiereDAO;
 
-    @Transactional
+    public MatiereService(MatiereDAO matiereDAO) {
+        this.matiereDAO = matiereDAO;
+    }
+
     public void creer(Matiere m) {
         matiereDAO.save(m);
     }
 
-    @Transactional
     public void mettreAJour(Matiere m) {
         matiereDAO.update(m);
     }
 
-    @Transactional
     public void supprimer(Long id) {
-        Matiere m = matiereDAO.findById(id);
-        if (m != null) {
-            matiereDAO.delete(m);
-        }
+        matiereDAO.delete(id);
     }
 
     public Matiere findById(Long id) {

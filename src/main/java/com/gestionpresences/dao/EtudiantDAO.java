@@ -1,35 +1,140 @@
-// src/main/java/com/gestionpresences/dao/EtudiantDAO.java
 package com.gestionpresences.dao;
 
+import com.gestionpresences.model.Classe;
 import com.gestionpresences.model.Etudiant;
-import jakarta.enterprise.context.ApplicationScoped;
+import com.gestionpresences.util.DatabaseManager;
+
+import java.sql.*;
+import java.util.ArrayList;
 import java.util.List;
 
-@ApplicationScoped
-public class EtudiantDAO extends AbstractDAO<Etudiant> {
+public class EtudiantDAO {
 
-    public List<Etudiant> findByClasse(Long classeId) {
-        return em.createQuery(
-                "SELECT e FROM Etudiant e LEFT JOIN FETCH e.classe WHERE e.classe.id = :classeId ORDER BY e.nom, e.prenom", Etudiant.class)
-                .setParameter("classeId", classeId)
-                .getResultList();
+    private final DatabaseManager db = DatabaseManager.getInstance();
+
+    private Etudiant mapRow(ResultSet rs) throws SQLException {
+        Etudiant e = new Etudiant();
+        e.setId(rs.getLong("id"));
+        e.setNom(rs.getString("nom"));
+        e.setPrenom(rs.getString("prenom"));
+        e.setNumeroMatricule(rs.getString("numero_matricule"));
+        e.setClasseId(rs.getLong("classe_id"));
+        return e;
     }
 
-    public Etudiant findByMatricule(String matricule) {
-        List<Etudiant> results = em.createQuery(
-                "SELECT e FROM Etudiant e WHERE e.numeroMatricule = :matricule", Etudiant.class)
-                .setParameter("matricule", matricule)
-                .getResultList();
-        return results.isEmpty() ? null : results.get(0);
+    private Etudiant mapRowWithClasse(ResultSet rs) throws SQLException {
+        Etudiant e = new Etudiant();
+        e.setId(rs.getLong("e_id"));
+        e.setNom(rs.getString("e_nom"));
+        e.setPrenom(rs.getString("e_prenom"));
+        e.setNumeroMatricule(rs.getString("e_matricule"));
+        e.setClasseId(rs.getLong("e_classe_id"));
+        Classe c = new Classe();
+        c.setId(rs.getLong("c_id"));
+        c.setNom(rs.getString("c_nom"));
+        c.setNiveau(rs.getString("c_niveau"));
+        e.setClasse(c);
+        return e;
+    }
+
+    private static final String SELECT_WITH_CLASSE = """
+        SELECT e.id AS e_id, e.nom AS e_nom, e.prenom AS e_prenom,
+               e.numero_matricule AS e_matricule, e.classe_id AS e_classe_id,
+               c.id AS c_id, c.nom AS c_nom, c.niveau AS c_niveau
+        FROM etudiant e LEFT JOIN classe c ON e.classe_id=c.id
+    """;
+
+    public void save(Etudiant e) {
+        String sql = "INSERT INTO etudiant (nom, prenom, numero_matricule, classe_id) VALUES (?,?,?,?)";
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, e.getNom());
+            ps.setString(2, e.getPrenom());
+            ps.setString(3, e.getNumeroMatricule());
+            if (e.getClasseId() != null) ps.setLong(4, e.getClasseId());
+            else ps.setNull(4, Types.INTEGER);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) e.setId(keys.getLong(1));
+            }
+        } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public void update(Etudiant e) {
+        String sql = "UPDATE etudiant SET nom=?, prenom=?, numero_matricule=?, classe_id=? WHERE id=?";
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, e.getNom());
+            ps.setString(2, e.getPrenom());
+            ps.setString(3, e.getNumeroMatricule());
+            if (e.getClasseId() != null) ps.setLong(4, e.getClasseId());
+            else ps.setNull(4, Types.INTEGER);
+            ps.setLong(5, e.getId());
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public void delete(Long id) {
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement("DELETE FROM etudiant WHERE id=?")) {
+            ps.setLong(1, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public Etudiant findById(Long id) {
-        return findById(Etudiant.class, id);
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_WITH_CLASSE + " WHERE e.id=?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapRowWithClasse(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<Etudiant> findByClasse(Long classeId) {
+        List<Etudiant> list = new ArrayList<>();
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_WITH_CLASSE + " WHERE e.classe_id=? ORDER BY e.nom")) {
+            ps.setLong(1, classeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(mapRowWithClasse(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return list;
     }
 
     public List<Etudiant> findAll() {
-        return em.createQuery(
-                "SELECT e FROM Etudiant e LEFT JOIN FETCH e.classe ORDER BY e.nom, e.prenom", Etudiant.class)
-                .getResultList();
+        List<Etudiant> list = new ArrayList<>();
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_WITH_CLASSE + " ORDER BY e.nom");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) list.add(mapRowWithClasse(rs));
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return list;
+    }
+
+    public Etudiant findByMatricule(String matricule) {
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT_WITH_CLASSE + " WHERE e.numero_matricule=?")) {
+            ps.setString(1, matricule);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapRowWithClasse(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

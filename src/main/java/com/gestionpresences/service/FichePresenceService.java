@@ -3,19 +3,18 @@ package com.gestionpresences.service;
 import com.gestionpresences.dao.FichePresenceDAO;
 import com.gestionpresences.dto.LigneAppelDTO;
 import com.gestionpresences.model.*;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
-@ApplicationScoped
 public class FichePresenceService {
 
-    @Inject
-    private FichePresenceDAO fichePresenceDAO;
+    private final FichePresenceDAO fichePresenceDAO;
 
-    @Transactional
+    public FichePresenceService(FichePresenceDAO fichePresenceDAO) {
+        this.fichePresenceDAO = fichePresenceDAO;
+    }
+
     public FichePresence enregistrerFiche(ClasseMatiere cm, Utilisateur enseignant, List<LigneAppelDTO> lignes) {
         FichePresence fiche = new FichePresence();
         fiche.setDateHeure(LocalDateTime.now());
@@ -32,7 +31,6 @@ public class FichePresenceService {
             ligne.setEtudiantPrenom(dto.getPrenom());
             ligne.setNumeroMatricule(dto.getMatricule());
             ligne.setStatut(dto.isPresent() ? StatutPresence.PRESENT : StatutPresence.ABSENT);
-            ligne.setFichePresence(fiche);
             fiche.getLignesPresence().add(ligne);
         }
 

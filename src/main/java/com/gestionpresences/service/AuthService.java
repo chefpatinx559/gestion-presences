@@ -2,20 +2,20 @@ package com.gestionpresences.service;
 
 import com.gestionpresences.dao.UtilisateurDAO;
 import com.gestionpresences.model.Utilisateur;
-import com.gestionpresences.util.BCryptUtil;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
+import com.gestionpresences.util.PasswordUtil;
 
-@ApplicationScoped
 public class AuthService {
 
-    @Inject
-    private UtilisateurDAO utilisateurDAO;
+    private final UtilisateurDAO utilisateurDAO;
+
+    public AuthService(UtilisateurDAO utilisateurDAO) {
+        this.utilisateurDAO = utilisateurDAO;
+    }
 
     public Utilisateur authentifier(String login, String motDePasse) {
         Utilisateur u = utilisateurDAO.findByLogin(login);
         if (u == null) return null;
-        if (!BCryptUtil.checkPassword(motDePasse, u.getMotDePasse())) return null;
+        if (!PasswordUtil.checkPassword(motDePasse, u.getMotDePasse(), u.getSel())) return null;
         return u;
     }
 }

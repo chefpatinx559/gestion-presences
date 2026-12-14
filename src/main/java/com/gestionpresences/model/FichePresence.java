@@ -1,38 +1,20 @@
-// src/main/java/com/gestionpresences/model/FichePresence.java
 package com.gestionpresences.model;
 
-import jakarta.persistence.*;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
-@Table(name = "fiche_presence")
-public class FichePresence implements Serializable {
+public class FichePresence {
 
-    private static final long serialVersionUID = 1L;
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = false)
     private LocalDateTime dateHeure;
-
     private String enseignantNom;
     private String enseignantPrenom;
     private String classeNom;
     private String matiereNom;
-
-    @Column(nullable = false)
     private Boolean validee = true;
-
-    @ManyToOne
-    @JoinColumn(name = "classe_matiere_id")
+    private Long classeMatiereId;
     private ClasseMatiere classeMatiere;
-
-    @OneToMany(mappedBy = "fichePresence", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LignePresence> lignesPresence = new ArrayList<>();
 
     public FichePresence() {}
@@ -58,8 +40,14 @@ public class FichePresence implements Serializable {
     public Boolean getValidee() { return validee; }
     public void setValidee(Boolean validee) { this.validee = validee; }
 
+    public Long getClasseMatiereId() { return classeMatiereId; }
+    public void setClasseMatiereId(Long classeMatiereId) { this.classeMatiereId = classeMatiereId; }
+
     public ClasseMatiere getClasseMatiere() { return classeMatiere; }
-    public void setClasseMatiere(ClasseMatiere classeMatiere) { this.classeMatiere = classeMatiere; }
+    public void setClasseMatiere(ClasseMatiere classeMatiere) {
+        this.classeMatiere = classeMatiere;
+        if (classeMatiere != null) this.classeMatiereId = classeMatiere.getId();
+    }
 
     public List<LignePresence> getLignesPresence() { return lignesPresence; }
     public void setLignesPresence(List<LignePresence> lignesPresence) { this.lignesPresence = lignesPresence; }

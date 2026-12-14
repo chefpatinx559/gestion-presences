@@ -2,33 +2,27 @@ package com.gestionpresences.service;
 
 import com.gestionpresences.dao.EtudiantDAO;
 import com.gestionpresences.model.Etudiant;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
+
 import java.util.List;
 
-@ApplicationScoped
 public class EtudiantService {
 
-    @Inject
-    private EtudiantDAO etudiantDAO;
+    private final EtudiantDAO etudiantDAO;
 
-    @Transactional
+    public EtudiantService(EtudiantDAO etudiantDAO) {
+        this.etudiantDAO = etudiantDAO;
+    }
+
     public void creerEtudiant(Etudiant e) {
         etudiantDAO.save(e);
     }
 
-    @Transactional
     public void mettreAJour(Etudiant e) {
         etudiantDAO.update(e);
     }
 
-    @Transactional
     public void supprimer(Long id) {
-        Etudiant e = etudiantDAO.findById(id);
-        if (e != null) {
-            etudiantDAO.delete(e);
-        }
+        etudiantDAO.delete(id);
     }
 
     public List<Etudiant> getEtudiantsByClasse(Long classeId) {
