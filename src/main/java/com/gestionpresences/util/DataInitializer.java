@@ -89,16 +89,30 @@ public class DataInitializer {
 
         // 5. Etudiants dans L3 DASI
         String[][] etudiantsL3 = {
-            {"Kouassi", "Ama", "L3-001"},
-            {"Traore", "Ibrahima", "L3-002"},
-            {"Bamba", "Fatou", "L3-003"},
-            {"Kone", "Moussa", "L3-004"},
-            {"Diallo", "Aminata", "L3-005"},
-            {"Ouedraogo", "Seydou", "L3-006"},
-            {"N'Guessan", "Marie", "L3-007"},
-            {"Coulibaly", "Lamine", "L3-008"},
-            {"Yao", "Eric", "L3-009"},
-            {"Toure", "Hawa", "L3-010"}
+            {"Abletto", "David", "L3-001"},
+            {"Bossomtchy", "Kouakou Sylvain", "L3-002"},
+            {"Coulibaly", "Ami Grâce Pauline", "L3-003"},
+            {"Coulibaly", "Yenin Mariam", "L3-004"},
+            {"Diaby", "Aminat Massonoura", "L3-005"},
+            {"Didia", "Dem Aminata", "L3-006"},
+            {"Dohi", "Kelani Jaurès David", "L3-007"},
+            {"Doho", "Beh Samira Erica", "L3-008"},
+            {"Doumbia", "Mohamed", "L3-009"},
+            {"Gawa", "Daurone Ashley Priscille", "L3-010"},
+            {"Kassamba", "Ben Idriss Diaby", "L3-011"},
+            {"Konaré", "Habib", "L3-012"},
+            {"Koné", "Kignelman Grâce Emmanuella", "L3-013"},
+            {"Kuyo", "Obrou Jean-Marie Junior", "L3-014"},
+            {"Nda", "Kouassi Marc", "L3-015"},
+            {"Ndia", "Emmanuel", "L3-016"},
+            {"N'Guessan", "Kouadio Junior", "L3-017"},
+            {"Okou", "Konan Christ Kurtis", "L3-018"},
+            {"Sanhin", "Koffi Marc Junior", "L3-019"},
+            {"Sekongo", "Dotana Moussa", "L3-020"},
+            {"Soro", "Dodjo Raphaël", "L3-021"},
+            {"Soumahoro", "Fatim Désirée Donalde Roxane", "L3-022"},
+            {"Tiehi", "Ella Michelle Désirée", "L3-023"},
+            {"Kogoulin", "Touakeusseu Yannick Nathan", "L3-024"}
         };
         for (String[] e : etudiantsL3) {
             Etudiant et = new Etudiant();
