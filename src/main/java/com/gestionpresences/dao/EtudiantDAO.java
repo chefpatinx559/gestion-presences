@@ -5,10 +5,28 @@ import com.gestionpresences.model.Etudiant;
 import com.gestionpresences.util.DatabaseManager;
 
 import java.sql.*;
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 public class EtudiantDAO {
+
+    /**
+     * Ordre alphabetique francais : nom puis prenom, sans tenir compte des accents,
+     * des majuscules ni des apostrophes (N'Guessan se range comme NGuessan).
+     * SQLite trie octet par octet, d'ou le tri fait en Java.
+     */
+    public static final Comparator<Etudiant> ORDRE_ALPHABETIQUE;
+    static {
+        Collator fr = Collator.getInstance(Locale.FRENCH);
+        fr.setStrength(Collator.PRIMARY);
+        Comparator<String> texte = Comparator.comparing(
+                (String s) -> s == null ? "" : s.replace("'", "").replace("’", ""), fr);
+        ORDRE_ALPHABETIQUE = Comparator.comparing(Etudiant::getNom, texte)
+                .thenComparing(Etudiant::getPrenom, texte);
+    }
 
     private final DatabaseManager db = DatabaseManager.getInstance();
 
@@ -106,7 +124,7 @@ public class EtudiantDAO {
     public List<Etudiant> findByClasse(Long classeId) {
         List<Etudiant> list = new ArrayList<>();
         try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SELECT_WITH_CLASSE + " WHERE e.classe_id=? ORDER BY e.nom")) {
+             PreparedStatement ps = conn.prepareStatement(SELECT_WITH_CLASSE + " WHERE e.classe_id=?")) {
             ps.setLong(1, classeId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) list.add(mapRowWithClasse(rs));
@@ -114,18 +132,20 @@ public class EtudiantDAO {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+        list.sort(ORDRE_ALPHABETIQUE);
         return list;
     }
 
     public List<Etudiant> findAll() {
         List<Etudiant> list = new ArrayList<>();
         try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SELECT_WITH_CLASSE + " ORDER BY e.nom");
+             PreparedStatement ps = conn.prepareStatement(SELECT_WITH_CLASSE);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) list.add(mapRowWithClasse(rs));
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+        list.sort(ORDRE_ALPHABETIQUE);
         return list;
     }
 
