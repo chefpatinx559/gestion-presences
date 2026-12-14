@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="jakarta.faces.core">
+<ui:composition template="/WEB-INF/templates/layout-enseignant.xhtml">
+    <ui:define name="content">
+        <h2>Historique des appels</h2>
+        <h:form id="histoForm">
+            <p:messages id="messages" showDetail="true" closable="true"/>
+            <p:dataTable id="dtFiches" value="#{historiqueBean.fiches}" var="f"
+                         paginator="true" rows="10" emptyMessage="Aucune fiche de présence trouvée">
+                <p:column headerText="Date / Heure">
+                    <h:outputText value="#{f.dateHeure}">
+                        <f:converter converterId="localDateTimeConverter"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Classe">
+                    <h:outputText value="#{f.classeNom}"/>
+                </p:column>
+                <p:column headerText="Matière">
+                    <h:outputText value="#{f.matiereNom}"/>
+                </p:column>
+                <p:column headerText="Présents / Total">
+                    <h:outputText value="#{f.nombrePresents} / #{f.totalEtudiants}"/>
+                </p:column>
+                <p:column headerText="Actions" style="width:300px">
+                    <p:commandButton icon="pi pi-eye" title="Voir détails"
+                                     actionListener="#{historiqueBean.voirFiche(f)}"
+                                     oncomplete="PF('dlgFiche').show()" update=":ficheDetail" style="margin-right:5px;"/>
+                    <p:commandButton icon="pi pi-file-pdf" title="Exporter PDF"
+                                     actionListener="#{historiqueBean.exporterPDF(f)}"
+                                     ajax="false" style="margin-right:5px; background:#e74c3c; border-color:#e74c3c;"/>
+                    <p:commandButton icon="pi pi-file-excel" title="Exporter Excel"
+                                     actionListener="#{historiqueBean.exporterExcel(f)}"
+                                     ajax="false" style="background:#27ae60; border-color:#27ae60;"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+        <p:dialog header="Détail de la fiche de présence" widgetVar="dlgFiche" modal="true" resizable="false" width="700">
+            <h:form id="ficheDetail">
+                <h:panelGroup rendered="#{historiqueBean.ficheSelectionnee != null}">
+                    <div class="card">
+                        <p><b>Date / Heure :</b>
+                            <h:outputText value="#{historiqueBean.ficheSelectionnee.dateHeure}">
+                                <f:converter converterId="localDateTimeConverter"/>
+                            </h:outputText>
+                        </p>
+                        <p><b>Enseignant :</b> #{historiqueBean.ficheSelectionnee.enseignantPrenom} #{historiqueBean.ficheSelectionnee.enseignantNom}</p>
+                        <p><b>Classe :</b> #{historiqueBean.ficheSelectionnee.classeNom}</p>
+                        <p><b>Matière :</b> #{historiqueBean.ficheSelectionnee.matiereNom}</p>
+                    </div>
+                    <p:dataTable value="#{historiqueBean.ficheSelectionnee.lignesPresence}" var="l" emptyMessage="Aucune ligne">
+                        <p:column headerText="N° Matricule">
+                            <h:outputText value="#{l.numeroMatricule}"/>
+                        </p:column>
+                        <p:column headerText="Nom">
+                            <h:outputText value="#{l.etudiantNom}"/>
+                        </p:column>
+                        <p:column headerText="Prénom">
+                            <h:outputText value="#{l.etudiantPrenom}"/>
+                        </p:column>
+                        <p:column headerText="Statut">
+                            <h:outputText value="#{l.statut}" styleClass="#{l.statut == 'PRESENT' ? 'present' : 'absent'}"/>
+                        </p:column>
+                    </p:dataTable>
+                    <br/>
+                    <p><b>Total présents : #{historiqueBean.ficheSelectionnee.nombrePresents} / #{historiqueBean.ficheSelectionnee.totalEtudiants}</b></p>
+                </h:panelGroup>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>
+</html>

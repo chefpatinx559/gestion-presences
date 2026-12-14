@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+<ui:composition template="/WEB-INF/templates/layout-enseignant.xhtml">
+    <ui:define name="content">
+        <h2>Tableau de bord - Enseignant</h2>
+        <div class="dashboard-cards">
+            <div class="dashboard-card">
+                <h3>Faire l'appel</h3>
+                <p>Enregistrer la présence des étudiants</p>
+                <h:link value="Accéder" outcome="/enseignant/appel" styleClass="ui-button"/>
+            </div>
+            <div class="dashboard-card">
+                <h3>Mon historique</h3>
+                <p>Consulter et exporter les fiches de présence</p>
+                <h:link value="Accéder" outcome="/enseignant/historique" styleClass="ui-button"/>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

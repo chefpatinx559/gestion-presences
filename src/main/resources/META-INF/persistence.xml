@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.1"
+  xmlns="https://jakarta.ee/xml/ns/persistence"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+    https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd">
+
+  <persistence-unit name="gestionPresencesPU" transaction-type="JTA">
+    <!-- WildFly utilise Hibernate par défaut, pas besoin de spécifier le provider -->
+    <jta-data-source>java:jboss/datasources/GestionPresencesDS</jta-data-source>
+
+    <class>com.gestionpresences.model.Utilisateur</class>
+    <class>com.gestionpresences.model.Administrateur</class>
+    <class>com.gestionpresences.model.Enseignant</class>
+    <class>com.gestionpresences.model.Etudiant</class>
+    <class>com.gestionpresences.model.Classe</class>
+    <class>com.gestionpresences.model.Matiere</class>
+    <class>com.gestionpresences.model.ClasseMatiere</class>
+    <class>com.gestionpresences.model.FichePresence</class>
+    <class>com.gestionpresences.model.LignePresence</class>
+
+    <properties>
+      <property name="hibernate.hbm2ddl.auto" value="update"/>
+      <property name="hibernate.show_sql" value="true"/>
+      <property name="hibernate.format_sql" value="true"/>
+      <property name="hibernate.dialect" value="org.hibernate.dialect.H2Dialect"/>
+      <property name="hibernate.enable_lazy_load_no_trans" value="true"/>
+    </properties>
+  </persistence-unit>
+</persistence>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+<ui:composition template="/WEB-INF/templates/layout-admin.xhtml">
+    <ui:define name="content">
+        <h2>Tableau de bord - Administration</h2>
+        <div class="dashboard-cards">
+            <div class="dashboard-card">
+                <h3>Étudiants</h3>
+                <p>Gérer les étudiants de l'établissement</p>
+                <h:link value="Accéder" outcome="/admin/etudiants" styleClass="ui-button"/>
+            </div>
+            <div class="dashboard-card">
+                <h3>Classes</h3>
+                <p>Gérer les classes</p>
+                <h:link value="Accéder" outcome="/admin/classes" styleClass="ui-button"/>
+            </div>
+            <div class="dashboard-card">
+                <h3>Matières</h3>
+                <p>Gérer les matières enseignées</p>
+                <h:link value="Accéder" outcome="/admin/matieres" styleClass="ui-button"/>
+            </div>
+            <div class="dashboard-card">
+                <h3>Enseignants</h3>
+                <p>Gérer les enseignants</p>
+                <h:link value="Accéder" outcome="/admin/enseignants" styleClass="ui-button"/>
+            </div>
+            <div class="dashboard-card">
+                <h3>Affectations</h3>
+                <p>Affecter enseignants aux matières et classes</p>
+                <h:link value="Accéder" outcome="/admin/affectations" styleClass="ui-button"/>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>
