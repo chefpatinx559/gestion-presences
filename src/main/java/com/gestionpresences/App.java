@@ -6,7 +6,12 @@ import com.gestionpresences.ui.UiUtils;
 import com.gestionpresences.util.DataInitializer;
 import com.gestionpresences.util.DatabaseManager;
 
+import com.formdev.flatlaf.FlatLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+
 import javax.swing.*;
+import java.awt.*;
+import java.util.Map;
 
 public class App {
 
@@ -35,12 +40,25 @@ public class App {
 
         // Lancer l'interface Swing
         SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception e) {
-                // Utiliser le look and feel par defaut
-            }
+            installerTheme();
             new LoginFrame(sf.getAuthService(), sf).setVisible(true);
         });
+    }
+
+    /** Theme FlatLaf clair, avec le vert de l'application comme couleur d'accent. */
+    private static void installerTheme() {
+        FlatLaf.setGlobalExtraDefaults(Map.of("@accentColor", "#27AE60"));
+        if (!FlatLightLaf.setup()) {
+            System.err.println("FlatLaf indisponible, utilisation du theme Swing par defaut.");
+        }
+        UIManager.put("Button.arc", 8);
+        UIManager.put("Component.arc", 8);
+        UIManager.put("TextComponent.arc", 8);
+        UIManager.put("Table.rowHeight", 26);
+        UIManager.put("Table.showHorizontalLines", true);
+        UIManager.put("Table.intercellSpacing", new Dimension(0, 1));
+        UIManager.put("TableHeader.height", 28);
+        UIManager.put("TabbedPane.showTabSeparators", true);
+        UIManager.put("ScrollBar.showButtons", false);
     }
 }

@@ -34,8 +34,8 @@ public class ClasseService {
         int nbAffectations = classeMatiereDAO.countByClasse(id);
         if (nbEtudiants > 0 || nbAffectations > 0) {
             throw new MetierException("Impossible de supprimer cette classe : elle contient "
-                    + nbEtudiants + " etudiant(s) et " + nbAffectations + " affectation(s).\n"
-                    + "Deplacez les etudiants et supprimez les affectations d'abord.");
+                    + nbEtudiants + " étudiant(s) et " + nbAffectations + " affectation(s).\n"
+                    + "Déplacez les étudiants et supprimez les affectations d'abord.");
         }
         classeDAO.delete(id);
     }
@@ -52,7 +52,7 @@ public class ClasseService {
         Validation.obligatoire(c.getNom(), "Nom");
         Classe existante = classeDAO.findByNom(c.getNom());
         if (existante != null && Validation.estUnAutre(existante.getId(), c.getId())) {
-            throw new MetierException("Une classe nommee \"" + c.getNom() + "\" existe deja.");
+            throw new MetierException("Une classe nommée \"" + c.getNom() + "\" existe déjà.");
         }
     }
 }

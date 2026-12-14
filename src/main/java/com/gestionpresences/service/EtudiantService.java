@@ -41,11 +41,11 @@ public class EtudiantService {
 
     private void valider(Etudiant e) {
         Validation.obligatoire(e.getNom(), "Nom");
-        Validation.obligatoire(e.getPrenom(), "Prenom");
+        Validation.obligatoire(e.getPrenom(), "Prénom");
         Validation.obligatoire(e.getNumeroMatricule(), "Matricule");
         Etudiant existant = etudiantDAO.findByMatricule(e.getNumeroMatricule());
         if (existant != null && Validation.estUnAutre(existant.getId(), e.getId())) {
-            throw new MetierException("Le matricule \"" + e.getNumeroMatricule() + "\" est deja attribue a "
+            throw new MetierException("Le matricule \"" + e.getNumeroMatricule() + "\" est déjà attribué à "
                     + existant.getFullName() + ".");
         }
     }

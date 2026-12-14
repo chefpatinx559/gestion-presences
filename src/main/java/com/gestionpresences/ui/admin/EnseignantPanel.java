@@ -22,7 +22,7 @@ public class EnseignantPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        tableModel = new DefaultTableModel(new String[]{"ID", "Login", "Nom", "Prenom", "Email", "Telephone"}, 0) {
+        tableModel = new DefaultTableModel(new String[]{"ID", "Login", "Nom", "Prénom", "Email", "Téléphone"}, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
         table = new JTable(tableModel);
@@ -68,15 +68,15 @@ public class EnseignantPanel extends JPanel {
         panel.add(new JLabel("Login :")); panel.add(loginField);
         panel.add(new JLabel("Mot de passe :")); panel.add(mdpField);
         panel.add(new JLabel("Nom :")); panel.add(nomField);
-        panel.add(new JLabel("Prenom :")); panel.add(prenomField);
+        panel.add(new JLabel("Prénom :")); panel.add(prenomField);
         panel.add(new JLabel("Email :")); panel.add(emailField);
-        panel.add(new JLabel("Telephone :")); panel.add(telephoneField);
+        panel.add(new JLabel("Téléphone :")); panel.add(telephoneField);
 
         int result = JOptionPane.showConfirmDialog(this, panel, "Ajouter un enseignant", JOptionPane.OK_CANCEL_OPTION);
         if (result == JOptionPane.OK_OPTION) {
             if (loginField.getText().trim().isEmpty() || nomField.getText().trim().isEmpty()
                     || prenomField.getText().trim().isEmpty() || mdpField.getPassword().length == 0) {
-                JOptionPane.showMessageDialog(this, "Login, nom, prenom et mot de passe sont obligatoires.", "Erreur", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Login, nom, prénom et mot de passe sont obligatoires.", "Erreur", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             Enseignant e = new Enseignant();
@@ -88,13 +88,13 @@ public class EnseignantPanel extends JPanel {
             e.setProfil(Profil.ENSEIGNANT);
             boolean ok = UiUtils.executer(this, () -> sf.getEnseignantService().creerEnseignant(e, new String(mdpField.getPassword())));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Enseignant ajoute avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Enseignant ajouté avec succès.");
         }
     }
 
     private void modifier() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez un enseignant."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez un enseignant."); return; }
 
         Enseignant e = enseignants.get(row);
         JTextField loginField = new JTextField(e.getLogin());
@@ -106,9 +106,9 @@ public class EnseignantPanel extends JPanel {
         JPanel panel = new JPanel(new GridLayout(5, 2, 5, 5));
         panel.add(new JLabel("Login :")); panel.add(loginField);
         panel.add(new JLabel("Nom :")); panel.add(nomField);
-        panel.add(new JLabel("Prenom :")); panel.add(prenomField);
+        panel.add(new JLabel("Prénom :")); panel.add(prenomField);
         panel.add(new JLabel("Email :")); panel.add(emailField);
-        panel.add(new JLabel("Telephone :")); panel.add(telephoneField);
+        panel.add(new JLabel("Téléphone :")); panel.add(telephoneField);
 
         int result = JOptionPane.showConfirmDialog(this, panel, "Modifier l'enseignant", JOptionPane.OK_CANCEL_OPTION);
         if (result == JOptionPane.OK_OPTION) {
@@ -119,18 +119,18 @@ public class EnseignantPanel extends JPanel {
             e.setTelephone(telephoneField.getText().trim());
             boolean ok = UiUtils.executer(this, () -> sf.getEnseignantService().mettreAJour(e));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Enseignant modifie avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Enseignant modifié avec succès.");
         }
     }
 
     private void supprimer() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez un enseignant."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez un enseignant."); return; }
         int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cet enseignant ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             boolean ok = UiUtils.executer(this, () -> sf.getEnseignantService().supprimer(enseignants.get(row).getId()));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Enseignant supprime.");
+            if (ok) JOptionPane.showMessageDialog(this, "Enseignant supprimé.");
         }
     }
 }

@@ -29,7 +29,7 @@ public class MatiereService {
     public void supprimer(Long id) {
         int nbAffectations = classeMatiereDAO.countByMatiere(id);
         if (nbAffectations > 0) {
-            throw new MetierException("Impossible de supprimer cette matiere : elle est utilisee dans "
+            throw new MetierException("Impossible de supprimer cette matière : elle est utilisée dans "
                     + nbAffectations + " affectation(s).\nSupprimez ces affectations d'abord.");
         }
         matiereDAO.delete(id);
@@ -48,7 +48,7 @@ public class MatiereService {
         Validation.obligatoire(m.getCode(), "Code");
         Matiere existante = matiereDAO.findByCode(m.getCode());
         if (existante != null && Validation.estUnAutre(existante.getId(), m.getId())) {
-            throw new MetierException("Le code \"" + m.getCode() + "\" est deja utilise par la matiere "
+            throw new MetierException("Le code \"" + m.getCode() + "\" est déjà utilisé par la matière "
                     + existante.getNom() + ".");
         }
     }

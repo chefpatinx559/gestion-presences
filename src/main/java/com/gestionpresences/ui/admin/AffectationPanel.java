@@ -30,14 +30,14 @@ public class AffectationPanel extends JPanel {
 
         // Form panel
         JPanel formPanel = new JPanel(new GridLayout(4, 2, 5, 5));
-        formPanel.setBorder(BorderFactory.createTitledBorder("Affecter une matiere"));
+        formPanel.setBorder(BorderFactory.createTitledBorder("Affecter une matière"));
 
         classeCombo = new JComboBox<>();
         matiereCombo = new JComboBox<>();
         enseignantCombo = new JComboBox<>();
 
         formPanel.add(new JLabel("Classe :")); formPanel.add(classeCombo);
-        formPanel.add(new JLabel("Matiere :")); formPanel.add(matiereCombo);
+        formPanel.add(new JLabel("Matière :")); formPanel.add(matiereCombo);
         formPanel.add(new JLabel("Enseignant :")); formPanel.add(enseignantCombo);
 
         JButton btnAffecter = new JButton("Affecter");
@@ -48,7 +48,7 @@ public class AffectationPanel extends JPanel {
         add(formPanel, BorderLayout.NORTH);
 
         // Table
-        tableModel = new DefaultTableModel(new String[]{"ID", "Classe", "Matiere", "Enseignant"}, 0) {
+        tableModel = new DefaultTableModel(new String[]{"ID", "Classe", "Matière", "Enseignant"}, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
         table = new JTable(tableModel);
@@ -97,23 +97,23 @@ public class AffectationPanel extends JPanel {
         Enseignant enseignant = (Enseignant) enseignantCombo.getSelectedItem();
 
         if (classe == null || matiere == null || enseignant == null) {
-            JOptionPane.showMessageDialog(this, "Selectionnez une classe, une matiere et un enseignant.", "Erreur", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Sélectionnez une classe, une matière et un enseignant.", "Erreur", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         boolean ok = UiUtils.executer(this, () -> sf.getClasseMatiereService().affecter(classe.getId(), matiere.getId(), enseignant.getId()));
         charger();
-        if (ok) JOptionPane.showMessageDialog(this, "Affectation enregistree avec succes.");
+        if (ok) JOptionPane.showMessageDialog(this, "Affectation enregistrée avec succès.");
     }
 
     private void supprimer() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une affectation."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez une affectation."); return; }
         int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cette affectation ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             boolean ok = UiUtils.executer(this, () -> sf.getClasseMatiereService().supprimerAffectation(affectations.get(row).getId()));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Affectation supprimee.");
+            if (ok) JOptionPane.showMessageDialog(this, "Affectation supprimée.");
         }
     }
 }

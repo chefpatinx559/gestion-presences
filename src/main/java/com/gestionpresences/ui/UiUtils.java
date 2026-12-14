@@ -18,7 +18,7 @@ public final class UiUtils {
             action.run();
             return true;
         } catch (MetierException e) {
-            JOptionPane.showMessageDialog(parent, e.getMessage(), "Operation impossible", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(parent, e.getMessage(), "Opération impossible", JOptionPane.WARNING_MESSAGE);
         } catch (RuntimeException e) {
             e.printStackTrace();
             afficherErreurInattendue(parent, e);

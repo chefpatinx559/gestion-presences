@@ -22,7 +22,7 @@ public class EtudiantPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        tableModel = new DefaultTableModel(new String[]{"ID", "Nom", "Prenom", "Matricule", "Classe"}, 0) {
+        tableModel = new DefaultTableModel(new String[]{"ID", "Nom", "Prénom", "Matricule", "Classe"}, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
         table = new JTable(tableModel);
@@ -69,11 +69,11 @@ public class EtudiantPanel extends JPanel {
 
         JPanel panel = new JPanel(new GridLayout(4, 2, 5, 5));
         panel.add(new JLabel("Nom :")); panel.add(nomField);
-        panel.add(new JLabel("Prenom :")); panel.add(prenomField);
+        panel.add(new JLabel("Prénom :")); panel.add(prenomField);
         panel.add(new JLabel("Matricule :")); panel.add(matriculeField);
         panel.add(new JLabel("Classe :")); panel.add(classeCombo);
 
-        int result = JOptionPane.showConfirmDialog(this, panel, "Ajouter un etudiant", JOptionPane.OK_CANCEL_OPTION);
+        int result = JOptionPane.showConfirmDialog(this, panel, "Ajouter un étudiant", JOptionPane.OK_CANCEL_OPTION);
         if (result == JOptionPane.OK_OPTION) {
             if (nomField.getText().trim().isEmpty() || prenomField.getText().trim().isEmpty() || matriculeField.getText().trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Tous les champs sont obligatoires.", "Erreur", JOptionPane.WARNING_MESSAGE);
@@ -87,13 +87,13 @@ public class EtudiantPanel extends JPanel {
             if (selectedClasse != null) e.setClasse(selectedClasse);
             boolean ok = UiUtils.executer(this, () -> sf.getEtudiantService().creerEtudiant(e));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Etudiant ajoute avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Étudiant ajouté avec succès.");
         }
     }
 
     private void modifier() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez un etudiant."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez un étudiant."); return; }
 
         Etudiant e = etudiants.get(row);
         JTextField nomField = new JTextField(e.getNom());
@@ -109,11 +109,11 @@ public class EtudiantPanel extends JPanel {
 
         JPanel panel = new JPanel(new GridLayout(4, 2, 5, 5));
         panel.add(new JLabel("Nom :")); panel.add(nomField);
-        panel.add(new JLabel("Prenom :")); panel.add(prenomField);
+        panel.add(new JLabel("Prénom :")); panel.add(prenomField);
         panel.add(new JLabel("Matricule :")); panel.add(matriculeField);
         panel.add(new JLabel("Classe :")); panel.add(classeCombo);
 
-        int result = JOptionPane.showConfirmDialog(this, panel, "Modifier l'etudiant", JOptionPane.OK_CANCEL_OPTION);
+        int result = JOptionPane.showConfirmDialog(this, panel, "Modifier l'étudiant", JOptionPane.OK_CANCEL_OPTION);
         if (result == JOptionPane.OK_OPTION) {
             e.setNom(nomField.getText().trim());
             e.setPrenom(prenomField.getText().trim());
@@ -123,18 +123,18 @@ public class EtudiantPanel extends JPanel {
             else { e.setClasse(null); e.setClasseId(null); }
             boolean ok = UiUtils.executer(this, () -> sf.getEtudiantService().mettreAJour(e));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Etudiant modifie avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Étudiant modifié avec succès.");
         }
     }
 
     private void supprimer() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez un etudiant."); return; }
-        int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cet etudiant ?", "Confirmation", JOptionPane.YES_NO_OPTION);
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez un étudiant."); return; }
+        int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cet étudiant ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             boolean ok = UiUtils.executer(this, () -> sf.getEtudiantService().supprimer(etudiants.get(row).getId()));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Etudiant supprime.");
+            if (ok) JOptionPane.showMessageDialog(this, "Étudiant supprimé.");
         }
     }
 }

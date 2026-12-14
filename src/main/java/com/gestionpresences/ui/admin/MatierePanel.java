@@ -62,7 +62,7 @@ public class MatierePanel extends JPanel {
         panel.add(new JLabel("Nom :")); panel.add(nomField);
         panel.add(new JLabel("Code :")); panel.add(codeField);
 
-        int result = JOptionPane.showConfirmDialog(this, panel, "Ajouter une matiere", JOptionPane.OK_CANCEL_OPTION);
+        int result = JOptionPane.showConfirmDialog(this, panel, "Ajouter une matière", JOptionPane.OK_CANCEL_OPTION);
         if (result == JOptionPane.OK_OPTION) {
             if (nomField.getText().trim().isEmpty() || codeField.getText().trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Tous les champs sont obligatoires.", "Erreur", JOptionPane.WARNING_MESSAGE);
@@ -73,13 +73,13 @@ public class MatierePanel extends JPanel {
             m.setCode(codeField.getText().trim());
             boolean ok = UiUtils.executer(this, () -> sf.getMatiereService().creer(m));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Matiere ajoutee avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Matière ajoutée avec succès.");
         }
     }
 
     private void modifier() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une matiere."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez une matière."); return; }
 
         Matiere m = matieres.get(row);
         JTextField nomField = new JTextField(m.getNom());
@@ -88,24 +88,24 @@ public class MatierePanel extends JPanel {
         panel.add(new JLabel("Nom :")); panel.add(nomField);
         panel.add(new JLabel("Code :")); panel.add(codeField);
 
-        int result = JOptionPane.showConfirmDialog(this, panel, "Modifier la matiere", JOptionPane.OK_CANCEL_OPTION);
+        int result = JOptionPane.showConfirmDialog(this, panel, "Modifier la matière", JOptionPane.OK_CANCEL_OPTION);
         if (result == JOptionPane.OK_OPTION) {
             m.setNom(nomField.getText().trim());
             m.setCode(codeField.getText().trim());
             boolean ok = UiUtils.executer(this, () -> sf.getMatiereService().mettreAJour(m));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Matiere modifiee avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Matière modifiée avec succès.");
         }
     }
 
     private void supprimer() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une matiere."); return; }
-        int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cette matiere ?", "Confirmation", JOptionPane.YES_NO_OPTION);
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez une matière."); return; }
+        int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cette matière ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             boolean ok = UiUtils.executer(this, () -> sf.getMatiereService().supprimer(matieres.get(row).getId()));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Matiere supprimee.");
+            if (ok) JOptionPane.showMessageDialog(this, "Matière supprimée.");
         }
     }
 }

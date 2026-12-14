@@ -39,11 +39,11 @@ public class ExportService {
             Font headerFont = new Font(Font.HELVETICA, 12, Font.BOLD);
             Font normalFont = new Font(Font.HELVETICA, 11, Font.NORMAL);
 
-            Paragraph title = new Paragraph("FICHE DE PRESENCE", titleFont);
+            Paragraph title = new Paragraph("FICHE DE PRÉSENCE", titleFont);
             title.setAlignment(Element.ALIGN_CENTER);
             document.add(title);
 
-            Paragraph subTitle = new Paragraph("Etablissement d'Enseignement Superieur", normalFont);
+            Paragraph subTitle = new Paragraph("Établissement d'Enseignement Supérieur", normalFont);
             subTitle.setAlignment(Element.ALIGN_CENTER);
             document.add(subTitle);
             document.add(new Paragraph(" "));
@@ -51,13 +51,13 @@ public class ExportService {
             document.add(new Paragraph("Date / Heure : " + fiche.getDateHeure().format(DATE_FORMAT), headerFont));
             document.add(new Paragraph("Enseignant : " + fiche.getEnseignantPrenom() + " " + fiche.getEnseignantNom(), normalFont));
             document.add(new Paragraph("Classe : " + fiche.getClasseNom(), normalFont));
-            document.add(new Paragraph("Matiere : " + fiche.getMatiereNom(), normalFont));
+            document.add(new Paragraph("Matière : " + fiche.getMatiereNom(), normalFont));
             document.add(new Paragraph(" "));
 
             PdfPTable table = new PdfPTable(new float[]{10, 25, 25, 20, 20});
             table.setWidthPercentage(100);
 
-            String[] headers = {"N.", "Nom", "Prenom", "Matricule", "Statut"};
+            String[] headers = {"N.", "Nom", "Prénom", "Matricule", "Statut"};
             for (String h : headers) {
                 PdfPCell cell = new PdfPCell(new Phrase(h, headerFont));
                 cell.setBackgroundColor(new Color(200, 200, 200));
@@ -72,7 +72,7 @@ public class ExportService {
                 table.addCell(new PdfPCell(new Phrase(ligne.getEtudiantPrenom(), normalFont)));
                 table.addCell(new PdfPCell(new Phrase(ligne.getNumeroMatricule(), normalFont)));
 
-                PdfPCell statusCell = new PdfPCell(new Phrase(ligne.getStatut().name(), normalFont));
+                PdfPCell statusCell = new PdfPCell(new Phrase(ligne.getStatut().getLibelle(), normalFont));
                 if (ligne.getStatut() == StatutPresence.PRESENT) {
                     statusCell.setBackgroundColor(new Color(144, 238, 144));
                 } else {
@@ -84,19 +84,19 @@ public class ExportService {
 
             document.add(table);
             document.add(new Paragraph(" "));
-            document.add(new Paragraph("Total presents : " + fiche.getNombrePresents() + " / " + fiche.getTotalEtudiants(), headerFont));
+            document.add(new Paragraph("Total présents : " + fiche.getNombrePresents() + " / " + fiche.getTotalEtudiants(), headerFont));
 
             document.close();
             return baos.toByteArray();
         } catch (Exception e) {
-            throw new RuntimeException("Erreur lors de la generation du PDF", e);
+            throw new RuntimeException("Erreur lors de la génération du PDF", e);
         }
     }
 
     public byte[] exportExcel(FichePresence fiche) {
         try {
             XSSFWorkbook workbook = new XSSFWorkbook();
-            Sheet sheet = workbook.createSheet("Fiche de presence");
+            Sheet sheet = workbook.createSheet("Fiche de présence");
 
             CellStyle titleStyle = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font titleFont = workbook.createFont();
@@ -122,17 +122,17 @@ public class ExportService {
 
             org.apache.poi.ss.usermodel.Row row0 = sheet.createRow(0);
             org.apache.poi.ss.usermodel.Cell cell0 = row0.createCell(0);
-            cell0.setCellValue("FICHE DE PRESENCE");
+            cell0.setCellValue("FICHE DE PRÉSENCE");
             cell0.setCellStyle(titleStyle);
             sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 4));
 
             sheet.createRow(2).createCell(0).setCellValue("Date / Heure : " + fiche.getDateHeure().format(DATE_FORMAT));
             sheet.createRow(3).createCell(0).setCellValue("Enseignant : " + fiche.getEnseignantPrenom() + " " + fiche.getEnseignantNom());
             sheet.createRow(4).createCell(0).setCellValue("Classe : " + fiche.getClasseNom());
-            sheet.createRow(5).createCell(0).setCellValue("Matiere : " + fiche.getMatiereNom());
+            sheet.createRow(5).createCell(0).setCellValue("Matière : " + fiche.getMatiereNom());
 
             org.apache.poi.ss.usermodel.Row headerRow = sheet.createRow(7);
-            String[] headersExcel = {"N.", "Nom", "Prenom", "N. Matricule", "Statut"};
+            String[] headersExcel = {"N.", "Nom", "Prénom", "N. Matricule", "Statut"};
             for (int i = 0; i < headersExcel.length; i++) {
                 org.apache.poi.ss.usermodel.Cell cell = headerRow.createCell(i);
                 cell.setCellValue(headersExcel[i]);
@@ -149,7 +149,7 @@ public class ExportService {
                 dataRow.createCell(3).setCellValue(ligne.getNumeroMatricule());
 
                 org.apache.poi.ss.usermodel.Cell statusCell = dataRow.createCell(4);
-                statusCell.setCellValue(ligne.getStatut().name());
+                statusCell.setCellValue(ligne.getStatut().getLibelle());
                 if (ligne.getStatut() == StatutPresence.PRESENT) {
                     statusCell.setCellStyle(greenStyle);
                 } else {
@@ -158,7 +158,7 @@ public class ExportService {
             }
 
             org.apache.poi.ss.usermodel.Row totalRow = sheet.createRow(rowNum + 1);
-            totalRow.createCell(0).setCellValue("Total presents : " + fiche.getNombrePresents() + " / " + fiche.getTotalEtudiants());
+            totalRow.createCell(0).setCellValue("Total présents : " + fiche.getNombrePresents() + " / " + fiche.getTotalEtudiants());
 
             for (int i = 0; i < 5; i++) {
                 sheet.autoSizeColumn(i);
@@ -169,7 +169,7 @@ public class ExportService {
             workbook.close();
             return baos.toByteArray();
         } catch (Exception e) {
-            throw new RuntimeException("Erreur lors de la generation du fichier Excel", e);
+            throw new RuntimeException("Erreur lors de la génération du fichier Excel", e);
         }
     }
 }

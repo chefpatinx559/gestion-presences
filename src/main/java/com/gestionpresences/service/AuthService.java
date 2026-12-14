@@ -16,6 +16,14 @@ public class AuthService {
         Utilisateur u = utilisateurDAO.findByLogin(login);
         if (u == null) return null;
         if (!PasswordUtil.checkPassword(motDePasse, u.getMotDePasse(), u.getSel())) return null;
+
+        // Mot de passe correct mais stocke avec l'ancien algorithme : on le re-hache en PBKDF2
+        if (PasswordUtil.needsRehash(u.getMotDePasse())) {
+            String sel = PasswordUtil.generateSalt();
+            u.setSel(sel);
+            u.setMotDePasse(PasswordUtil.hashPassword(motDePasse, sel));
+            utilisateurDAO.update(u);
+        }
         return u;
     }
 }

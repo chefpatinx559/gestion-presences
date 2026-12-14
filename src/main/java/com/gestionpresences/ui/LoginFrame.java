@@ -21,7 +21,7 @@ public class LoginFrame extends JFrame {
     }
 
     private void initUI() {
-        setTitle("Gestion des Presences - Connexion");
+        setTitle("Gestion des Présences - Connexion");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(400, 300);
         setLocationRelativeTo(null);
@@ -33,7 +33,7 @@ public class LoginFrame extends JFrame {
         gbc.insets = new Insets(8, 5, 8, 5);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel titleLabel = new JLabel("Gestion des Presences", SwingConstants.CENTER);
+        JLabel titleLabel = new JLabel("Gestion des Présences", SwingConstants.CENTER);
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
         gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
         mainPanel.add(titleLabel, gbc);
@@ -60,7 +60,8 @@ public class LoginFrame extends JFrame {
         mainPanel.add(btnConnexion, gbc);
 
         btnConnexion.addActionListener(e -> login());
-        passwordField.addActionListener(e -> login());
+        // Entree dans n'importe quel champ declenche la connexion
+        getRootPane().setDefaultButton(btnConnexion);
 
         add(mainPanel);
     }

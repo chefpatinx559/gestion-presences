@@ -29,18 +29,18 @@ public class AppelPanel extends JPanel {
 
         // Top: selection panel
         JPanel selectPanel = new JPanel(new GridLayout(2, 2, 5, 5));
-        selectPanel.setBorder(BorderFactory.createTitledBorder("Selection"));
+        selectPanel.setBorder(BorderFactory.createTitledBorder("Sélection"));
 
         classeCombo = new JComboBox<>();
         matiereCombo = new JComboBox<>();
 
         selectPanel.add(new JLabel("Classe :")); selectPanel.add(classeCombo);
-        selectPanel.add(new JLabel("Matiere :")); selectPanel.add(matiereCombo);
+        selectPanel.add(new JLabel("Matière :")); selectPanel.add(matiereCombo);
 
         add(selectPanel, BorderLayout.NORTH);
 
         // Center: student table
-        tableModel = new DefaultTableModel(new String[]{"Matricule", "Nom", "Prenom", "Present"}, 0) {
+        tableModel = new DefaultTableModel(new String[]{"Matricule", "Nom", "Prénom", "Présent"}, 0) {
             @Override public boolean isCellEditable(int row, int col) { return col == 3; }
             @Override public Class<?> getColumnClass(int col) { return col == 3 ? Boolean.class : String.class; }
         };
@@ -101,12 +101,12 @@ public class AppelPanel extends JPanel {
         Matiere selectedMatiere = (Matiere) matiereCombo.getSelectedItem();
 
         if (selectedClasse == null || selectedMatiere == null) {
-            JOptionPane.showMessageDialog(this, "Selectionnez une classe et une matiere.", "Erreur", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Sélectionnez une classe et une matière.", "Erreur", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (lignesAppel.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Aucun etudiant a lister.", "Erreur", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Aucun étudiant à lister.", "Erreur", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -128,8 +128,8 @@ public class AppelPanel extends JPanel {
 
         long presents = lignesAppel.stream().filter(LigneAppelDTO::isPresent).count();
         JOptionPane.showMessageDialog(this,
-                "Appel enregistre avec succes !\nPresents : " + presents + " / " + lignesAppel.size(),
-                "Succes", JOptionPane.INFORMATION_MESSAGE);
+                "Appel enregistré avec succès !\nPrésents : " + presents + " / " + lignesAppel.size(),
+                "Succès", JOptionPane.INFORMATION_MESSAGE);
 
         // Reset
         tableModel.setRowCount(0);

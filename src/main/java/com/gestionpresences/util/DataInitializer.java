@@ -31,7 +31,7 @@ public class DataInitializer {
         admin.setMotDePasse(PasswordUtil.hashPassword("admin123", selAdmin));
         admin.setSel(selAdmin);
         admin.setNom("Administrateur");
-        admin.setPrenom("Systeme");
+        admin.setPrenom("Système");
         admin.setProfil(Profil.ADMIN);
         utilisateurDAO.save(admin);
 
@@ -58,7 +58,7 @@ public class DataInitializer {
         matiereDAO.save(java);
 
         Matiere bdd = new Matiere();
-        bdd.setNom("Base de donnees");
+        bdd.setNom("Base de données");
         bdd.setCode("BDD-201");
         matiereDAO.save(bdd);
 

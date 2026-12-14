@@ -73,13 +73,13 @@ public class ClassePanel extends JPanel {
             c.setNiveau(niveauField.getText().trim());
             boolean ok = UiUtils.executer(this, () -> sf.getClasseService().creer(c));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Classe ajoutee avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Classe ajoutée avec succès.");
         }
     }
 
     private void modifier() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une classe."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez une classe."); return; }
 
         Classe c = classes.get(row);
         JTextField nomField = new JTextField(c.getNom());
@@ -94,18 +94,18 @@ public class ClassePanel extends JPanel {
             c.setNiveau(niveauField.getText().trim());
             boolean ok = UiUtils.executer(this, () -> sf.getClasseService().mettreAJour(c));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Classe modifiee avec succes.");
+            if (ok) JOptionPane.showMessageDialog(this, "Classe modifiée avec succès.");
         }
     }
 
     private void supprimer() {
         int row = table.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une classe."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez une classe."); return; }
         int confirm = JOptionPane.showConfirmDialog(this, "Supprimer cette classe ?", "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             boolean ok = UiUtils.executer(this, () -> sf.getClasseService().supprimer(classes.get(row).getId()));
             charger();
-            if (ok) JOptionPane.showMessageDialog(this, "Classe supprimee.");
+            if (ok) JOptionPane.showMessageDialog(this, "Classe supprimée.");
         }
     }
 }

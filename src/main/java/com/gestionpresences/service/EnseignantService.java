@@ -37,7 +37,7 @@ public class EnseignantService {
         int nbAffectations = classeMatiereDAO.countByEnseignant(id);
         if (nbAffectations > 0) {
             throw new MetierException("Impossible de supprimer cet enseignant : il a encore "
-                    + nbAffectations + " affectation(s).\nReaffectez ou supprimez ces affectations d'abord.");
+                    + nbAffectations + " affectation(s).\nRéaffectez ou supprimez ces affectations d'abord.");
         }
         utilisateurDAO.delete(id);
     }
@@ -57,10 +57,10 @@ public class EnseignantService {
     private void valider(Enseignant e) {
         Validation.obligatoire(e.getLogin(), "Login");
         Validation.obligatoire(e.getNom(), "Nom");
-        Validation.obligatoire(e.getPrenom(), "Prenom");
+        Validation.obligatoire(e.getPrenom(), "Prénom");
         Utilisateur existant = utilisateurDAO.findByLogin(e.getLogin());
         if (existant != null && Validation.estUnAutre(existant.getId(), e.getId())) {
-            throw new MetierException("Le login \"" + e.getLogin() + "\" est deja utilise.");
+            throw new MetierException("Le login \"" + e.getLogin() + "\" est déjà utilisé.");
         }
     }
 }

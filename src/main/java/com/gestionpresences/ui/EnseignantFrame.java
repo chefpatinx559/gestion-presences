@@ -20,12 +20,12 @@ public class EnseignantFrame extends JFrame {
         tabbedPane.addTab("Historique", new HistoriquePanel(utilisateur, sf));
 
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton btnDeconnexion = new JButton("Deconnexion");
+        JButton btnDeconnexion = new JButton("Déconnexion");
         btnDeconnexion.addActionListener(e -> {
             dispose();
             new LoginFrame(sf.getAuthService(), sf).setVisible(true);
         });
-        topPanel.add(new JLabel("Connecte : " + utilisateur.getFullName() + " (Enseignant)"));
+        topPanel.add(new JLabel("Connecté : " + utilisateur.getFullName() + " (Enseignant)"));
         topPanel.add(btnDeconnexion);
 
         add(topPanel, BorderLayout.NORTH);

@@ -15,19 +15,19 @@ public class AdminFrame extends JFrame {
         setLocationRelativeTo(null);
 
         JTabbedPane tabbedPane = new JTabbedPane();
-        tabbedPane.addTab("Etudiants", new EtudiantPanel(sf));
+        tabbedPane.addTab("Étudiants", new EtudiantPanel(sf));
         tabbedPane.addTab("Classes", new ClassePanel(sf));
-        tabbedPane.addTab("Matieres", new MatierePanel(sf));
+        tabbedPane.addTab("Matières", new MatierePanel(sf));
         tabbedPane.addTab("Enseignants", new EnseignantPanel(sf));
         tabbedPane.addTab("Affectations", new AffectationPanel(sf));
 
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton btnDeconnexion = new JButton("Deconnexion");
+        JButton btnDeconnexion = new JButton("Déconnexion");
         btnDeconnexion.addActionListener(e -> {
             dispose();
             new LoginFrame(sf.getAuthService(), sf).setVisible(true);
         });
-        topPanel.add(new JLabel("Connecte : " + utilisateur.getFullName() + " (Admin)"));
+        topPanel.add(new JLabel("Connecté : " + utilisateur.getFullName() + " (Admin)"));
         topPanel.add(btnDeconnexion);
 
         add(topPanel, BorderLayout.NORTH);

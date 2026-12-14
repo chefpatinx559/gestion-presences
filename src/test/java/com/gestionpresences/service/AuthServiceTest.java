@@ -6,6 +6,7 @@ import com.gestionpresences.model.Profil;
 import com.gestionpresences.model.Utilisateur;
 import com.gestionpresences.testutil.TestDatabase;
 import com.gestionpresences.util.PasswordUtil;
+import com.gestionpresences.util.PasswordUtilTest;
 import org.junit.jupiter.api.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -56,6 +57,28 @@ class AuthServiceTest {
     void testAuthentifierUnknownUser() {
         Utilisateur u = authService.authentifier("inconnu", "testpass");
         assertNull(u);
+    }
+
+    @Test
+    @Order(4)
+    void testAncienCompteSha256MigreEnPbkdf2() throws Exception {
+        String sel = PasswordUtil.generateSalt();
+        Administrateur ancien = new Administrateur();
+        ancien.setLogin("ancien-compte");
+        ancien.setMotDePasse(PasswordUtilTest.ancienSha256("secret", sel));
+        ancien.setSel(sel);
+        ancien.setNom("Ancien");
+        ancien.setPrenom("Compte");
+        utilisateurDAO.save(ancien);
+
+        assertNotNull(authService.authentifier("ancien-compte", "secret"));
+
+        Utilisateur relu = utilisateurDAO.findByLogin("ancien-compte");
+        assertFalse(PasswordUtil.needsRehash(relu.getMotDePasse()));
+        // le compte fonctionne toujours apres migration
+        assertNotNull(authService.authentifier("ancien-compte", "secret"));
+        assertNull(authService.authentifier("ancien-compte", "faux"));
+        utilisateurDAO.delete(relu.getId());
     }
 
     @AfterAll

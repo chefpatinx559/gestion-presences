@@ -2,9 +2,13 @@ package com.gestionpresences.util;
 
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+
 import static org.junit.jupiter.api.Assertions.*;
 
-class PasswordUtilTest {
+public class PasswordUtilTest {
 
     @Test
     void testGenerateSalt() {
@@ -21,7 +25,33 @@ class PasswordUtilTest {
         String salt = PasswordUtil.generateSalt();
         String hash = PasswordUtil.hashPassword("monMotDePasse", salt);
         assertNotNull(hash);
-        assertEquals(64, hash.length()); // SHA-256 = 32 bytes = 64 hex chars
+        // Format : pbkdf2$<iterations>$<64 caracteres hex (256 bits)>
+        assertTrue(hash.startsWith("pbkdf2$" + PasswordUtil.ITERATIONS + "$"));
+        assertEquals(64, hash.substring(hash.lastIndexOf('$') + 1).length());
+        assertFalse(PasswordUtil.needsRehash(hash));
+    }
+
+    @Test
+    void testAncienHashSha256EncoreAccepte() throws Exception {
+        String salt = PasswordUtil.generateSalt();
+        String ancienHash = ancienSha256("admin123", salt);
+
+        assertTrue(PasswordUtil.checkPassword("admin123", ancienHash, salt));
+        assertFalse(PasswordUtil.checkPassword("mauvais", ancienHash, salt));
+        assertTrue(PasswordUtil.needsRehash(ancienHash));
+    }
+
+    @Test
+    void testHashMalFormeRefuseSansException() {
+        assertFalse(PasswordUtil.checkPassword("x", "pbkdf2$abc$zz", "00"));
+        assertFalse(PasswordUtil.checkPassword("x", "abc", "0"));
+    }
+
+    /** Reproduit l'ancien algorithme (SHA-256 simple) pour simuler un compte existant. */
+    public static String ancienSha256(String password, String saltHex) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        md.update(HexFormat.of().parseHex(saltHex));
+        return HexFormat.of().formatHex(md.digest(password.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test

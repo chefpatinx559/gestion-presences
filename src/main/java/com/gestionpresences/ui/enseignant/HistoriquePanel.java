@@ -34,7 +34,7 @@ public class HistoriquePanel extends JPanel {
         splitPane.setResizeWeight(0.5);
 
         // Top: fiches table
-        ficheTableModel = new DefaultTableModel(new String[]{"ID", "Date/Heure", "Classe", "Matiere", "Presents", "Total"}, 0) {
+        ficheTableModel = new DefaultTableModel(new String[]{"ID", "Date/Heure", "Classe", "Matière", "Présents", "Total"}, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
         ficheTable = new JTable(ficheTableModel);
@@ -44,18 +44,18 @@ public class HistoriquePanel extends JPanel {
         });
 
         JPanel topPanel = new JPanel(new BorderLayout());
-        topPanel.setBorder(BorderFactory.createTitledBorder("Fiches de presence"));
+        topPanel.setBorder(BorderFactory.createTitledBorder("Fiches de présence"));
         topPanel.add(new JScrollPane(ficheTable), BorderLayout.CENTER);
         splitPane.setTopComponent(topPanel);
 
         // Bottom: detail table
-        detailTableModel = new DefaultTableModel(new String[]{"N.", "Nom", "Prenom", "Matricule", "Statut"}, 0) {
+        detailTableModel = new DefaultTableModel(new String[]{"N.", "Nom", "Prénom", "Matricule", "Statut"}, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
         JTable detailTable = new JTable(detailTableModel);
 
         JPanel bottomPanel = new JPanel(new BorderLayout());
-        bottomPanel.setBorder(BorderFactory.createTitledBorder("Detail de la fiche"));
+        bottomPanel.setBorder(BorderFactory.createTitledBorder("Détail de la fiche"));
         bottomPanel.add(new JScrollPane(detailTable), BorderLayout.CENTER);
         splitPane.setBottomComponent(bottomPanel);
 
@@ -105,14 +105,14 @@ public class HistoriquePanel extends JPanel {
         int i = 1;
         for (LignePresence l : fiche.getLignesPresence()) {
             detailTableModel.addRow(new Object[]{
-                i++, l.getEtudiantNom(), l.getEtudiantPrenom(), l.getNumeroMatricule(), l.getStatut().name()
+                i++, l.getEtudiantNom(), l.getEtudiantPrenom(), l.getNumeroMatricule(), l.getStatut().getLibelle()
             });
         }
     }
 
     private void exporterPDF() {
         int row = ficheTable.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une fiche."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez une fiche."); return; }
 
         FichePresence fiche = sf.getFichePresenceService().getFicheDetail(fiches.get(row).getId());
         if (fiche == null) return;
@@ -125,7 +125,7 @@ public class HistoriquePanel extends JPanel {
                 try (FileOutputStream fos = new FileOutputStream(chooser.getSelectedFile())) {
                     fos.write(data);
                 }
-                JOptionPane.showMessageDialog(this, "PDF exporte avec succes !");
+                JOptionPane.showMessageDialog(this, "PDF exporté avec succès !");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Erreur : " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
             }
@@ -134,7 +134,7 @@ public class HistoriquePanel extends JPanel {
 
     private void exporterExcel() {
         int row = ficheTable.getSelectedRow();
-        if (row < 0) { JOptionPane.showMessageDialog(this, "Selectionnez une fiche."); return; }
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Sélectionnez une fiche."); return; }
 
         FichePresence fiche = sf.getFichePresenceService().getFicheDetail(fiches.get(row).getId());
         if (fiche == null) return;
@@ -147,7 +147,7 @@ public class HistoriquePanel extends JPanel {
                 try (FileOutputStream fos = new FileOutputStream(chooser.getSelectedFile())) {
                     fos.write(data);
                 }
-                JOptionPane.showMessageDialog(this, "Excel exporte avec succes !");
+                JOptionPane.showMessageDialog(this, "Excel exporté avec succès !");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Erreur : " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
             }
