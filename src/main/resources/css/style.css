@@ -151,6 +151,11 @@
     -fx-text-fill: -color-fg-muted;
     -fx-font-size: 12.5px;
 }
+
+/* Motif d'indisponibilite de l'appel (regle des 2 h) : couleur d'avertissement du theme */
+.texte-discret.warning {
+    -fx-text-fill: -color-warning-fg;
+}
 .libelle-champ {
     -fx-text-fill: #3d4b4f;
     -fx-font-weight: bold;
