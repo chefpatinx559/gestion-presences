@@ -1,0 +1,20 @@
+LIVRABLES - PROJET FINAL UML ET JAVA 2026-2027
+Application de gestion des presences des etudiants (ESATIC, L3 DASI)
+KOGOULIN Touakeusseu Yannick Nathan - KASSAMBA Ben Idriss Diaby
+
+PARTIE 4 - LIVRABLES ATTENDUS
+1 - RAPPORT DE CONCEPTION       Diagrammes UML, justification des choix technologiques,
+                                repartition des taches (Word + PDF, fichier draw.io)
+2 - CODE SOURCE                 Code source complet (zip du projet Maven)
+3 - APPLICATION ET JEU DE DONNEES
+                                gestion-presences.jar + lib + Lancer.bat (Java 21 requis).
+                                Le jeu de donnees est cree automatiquement au premier lancement :
+                                admin / admin123, prof.martin / prof123, prof.dupont / prof123,
+                                2 classes, 3 matieres, 24 etudiants de L3 DASI, 3 affectations.
+4 - GUIDE D'INSTALLATION ET D'UTILISATION   (Word + PDF)
+5 - EXEMPLE FICHE EXPORTEE      Fiche de presence L3 DASI / UML exportee par l'application (PDF + Excel)
+
+PARTIE 5 - PRESENTATION ET EVALUATION
+6 - SOUTENANCE                  Presentation soutenance.pptx (notes du presentateur incluses)
+                                Presentation et demonstration (deroule, scenario de demo, plan B, questions)
+                                Voir aussi : PREPARATION SOUTENANCE - Questions et reponses.pdf (racine du projet)
