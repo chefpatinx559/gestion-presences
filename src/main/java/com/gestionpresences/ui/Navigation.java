@@ -26,10 +26,10 @@ public class Navigation {
     }
 
     public void ouvrirEspace(Utilisateur u) {
-        Parent espace = u.getProfil() == Profil.ADMIN
+        Parent espace = u.getProfil() == Profil.ADMINISTRATEUR
                 ? new EspaceAdminView(this, u, sf)
                 : new EspaceEnseignantView(this, u, sf);
-        afficher(espace, "Gestion des Présences - " + u.getFullName(), 1200, 760, true);
+        afficher(espace, "Gestion des Présences - " + u.getNomComplet(), 1200, 760, true);
     }
 
     private void afficher(Parent contenu, String titre, double largeur, double hauteur, boolean redimensionnable) {

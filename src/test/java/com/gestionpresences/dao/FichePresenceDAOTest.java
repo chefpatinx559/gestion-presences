@@ -56,7 +56,7 @@ class FichePresenceDAOTest {
         LigneAppelDTO c = new LigneAppelDTO(3L, "C", "Eleve", "M3");
         a.setPresent(true);
         c.setPresent(true);
-        sf.getFichePresenceService().enregistrerFiche(affectation, prof1, List.of(a, b, c));
+        sf.getFichePresenceService().enregistrerAppel(prof1, affectation, List.of(a, b, c));
     }
 
     private Enseignant creerProf(String login) {
@@ -88,7 +88,7 @@ class FichePresenceDAOTest {
     void secondAppelDeLaClasseRefuseAvantDeuxHeures() {
         LigneAppelDTO a = new LigneAppelDTO(1L, "A", "Eleve", "M1");
         assertThrows(MetierException.class,
-                () -> sf.getFichePresenceService().enregistrerFiche(affectation, prof1, List.of(a)));
+                () -> sf.getFichePresenceService().enregistrerAppel(prof1, affectation, List.of(a)));
         assertEquals(1, sf.getFichePresenceService().getFichesByEnseignant(prof1.getId()).size());
     }
 
@@ -103,7 +103,7 @@ class FichePresenceDAOTest {
 
         LigneAppelDTO a = new LigneAppelDTO(1L, "A", "Eleve", "M1");
         assertThrows(MetierException.class,
-                () -> sf.getFichePresenceService().enregistrerFiche(cm, prof2, List.of(a)));
+                () -> sf.getFichePresenceService().enregistrerAppel(prof2, cm, List.of(a)));
     }
 
     @Test
@@ -112,6 +112,56 @@ class FichePresenceDAOTest {
         assertNotNull(sf.getFichePresenceService().prochainAppelPossible(classe, maintenant));
         assertNotNull(sf.getFichePresenceService().prochainAppelPossible(classe, maintenant.plusMinutes(119)));
         assertNull(sf.getFichePresenceService().prochainAppelPossible(classe, maintenant.plusHours(2).plusSeconds(1)));
+    }
+
+    @Test
+    void appelRefusePourUneMatiereNonAttribuee() {
+        // RG8 controle par le service : prof2 ne peut ni lister ni enregistrer l'appel de prof1
+        Matiere autre = new Matiere();
+        autre.setNom("Autre");
+        autre.setCode("NA-" + System.nanoTime());
+        sf.getMatiereService().creer(autre);
+        Classe autreClasse = new Classe();
+        autreClasse.setNom("Autre-" + System.nanoTime());
+        sf.getClasseService().creer(autreClasse);
+        sf.getClasseMatiereService().affecter(autreClasse.getId(), autre.getId(), prof1.getId());
+        ClasseMatiere cm = sf.getClasseMatiereService().findByClasseAndMatiere(autreClasse.getId(), autre.getId());
+
+        LigneAppelDTO a = new LigneAppelDTO(1L, "A", "Eleve", "M1");
+        assertThrows(MetierException.class, () -> sf.getFichePresenceService().listerEtudiants(prof2, cm));
+        assertThrows(MetierException.class,
+                () -> sf.getFichePresenceService().enregistrerAppel(prof2, cm, List.of(a)));
+        assertTrue(sf.getFichePresenceService().getFichesByEnseignant(prof2.getId()).isEmpty());
+        assertDoesNotThrow(() -> sf.getFichePresenceService().listerEtudiants(prof1, cm));
+    }
+
+    @Test
+    void appelRefuseApresReaffectation() {
+        // l'ecran de prof1 est reste ouvert, mais l'administrateur a donne la matiere a prof2
+        sf.getClasseMatiereService().designerEnseignant(classe.getId(), matiere.getId(), prof2.getId());
+        assertThrows(MetierException.class, () -> sf.getFichePresenceService().listerEtudiants(prof1, affectation));
+    }
+
+    @Test
+    void administrateurNePeutPasFaireLAppel() {
+        // RG15 : seul un enseignant realise un appel
+        Administrateur admin = new Administrateur();
+        admin.setId(prof1.getId());
+        admin.setNom("Admin");
+        admin.setPrenom("Test");
+        LigneAppelDTO a = new LigneAppelDTO(1L, "A", "Eleve", "M1");
+        assertThrows(MetierException.class,
+                () -> sf.getFichePresenceService().enregistrerAppel(admin, affectation, List.of(a)));
+    }
+
+    @Test
+    void ficheDUnAutreEnseignantNonConsultable() {
+        // RG14 : un enseignant ne consulte et n'exporte que ses propres fiches
+        Long ficheId = sf.getFichePresenceService().getFichesByEnseignant(prof1.getId()).get(0).getId();
+        FichePresence fiche = sf.getFichePresenceService().getFicheDetail(prof1, ficheId);
+        assertEquals(3, fiche.getTotalEtudiants());
+        assertEquals(1, fiche.getNombreAbsents());
+        assertThrows(MetierException.class, () -> sf.getFichePresenceService().getFicheDetail(prof2, ficheId));
     }
 
     @Test

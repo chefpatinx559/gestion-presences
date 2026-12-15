@@ -154,12 +154,19 @@ public class HistoriqueView extends VBox implements Rechargeable {
             resumeDetail.setText("Sélectionnez une fiche pour afficher la liste des étudiants.");
             return;
         }
-        FichePresence complete = sf.getFichePresenceService().getFicheDetail(fiche.getId());
+        FichePresence complete = chargerFiche(fiche.getId());
         if (complete == null) return;
         detailTable.getItems().setAll(complete.getLignesPresence());
         resumeDetail.setText(complete.getMatiereNom() + "  ·  " + complete.getClasseNom() + "  ·  "
                 + complete.getDateHeure().format(DATE_FORMAT) + "  ·  "
                 + complete.getNombrePresents() + " présent(s) sur " + complete.getTotalEtudiants());
+    }
+
+    /** Fiche complete, lue par le service qui verifie qu'elle appartient a l'enseignant (RG14). */
+    private FichePresence chargerFiche(Long id) {
+        FichePresence[] resultat = new FichePresence[1];
+        UiUtils.executer(() -> resultat[0] = sf.getFichePresenceService().getFicheDetail(enseignant, id));
+        return resultat[0];
     }
 
     private void exporter(String format, String extension) {
@@ -168,7 +175,7 @@ public class HistoriqueView extends VBox implements Rechargeable {
             UiUtils.avertir("Sélectionnez une fiche.");
             return;
         }
-        FichePresence fiche = sf.getFichePresenceService().getFicheDetail(selection.getId());
+        FichePresence fiche = chargerFiche(selection.getId());
         if (fiche == null) return;
 
         FileChooser chooser = new FileChooser();

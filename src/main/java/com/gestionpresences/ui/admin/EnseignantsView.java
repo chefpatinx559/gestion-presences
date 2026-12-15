@@ -26,7 +26,7 @@ public class EnseignantsView extends CrudView<Enseignant> {
 
     @Override protected String nomElement() { return "Enseignant"; }
     @Override protected boolean feminin() { return false; }
-    @Override protected String description(Enseignant e) { return "l'enseignant " + e.getFullName(); }
+    @Override protected String description(Enseignant e) { return "l'enseignant " + e.getNomComplet(); }
     @Override protected List<Enseignant> chargerDonnees() { return sf.getEnseignantService().findAll(); }
 
     @Override
@@ -56,9 +56,25 @@ public class EnseignantsView extends CrudView<Enseignant> {
         return UiUtils.executer(() -> sf.getEnseignantService().mettreAJour(e));
     }
 
+    /** Suppression logique : le compte est desactive, ses fiches restent dans l'historique. */
     @Override
     protected void supprimer(Enseignant e) {
         sf.getEnseignantService().supprimer(e.getId());
+    }
+
+    @Override
+    protected String questionSuppression(Enseignant e) {
+        int n = sf.getEnseignantService().nombreAffectations(e.getId());
+        return "Supprimer l'enseignant " + e.getNomComplet() + " ?\n\n"
+                + "Son compte sera désactivé : il ne pourra plus se connecter. "
+                + "Ses fiches de présence sont conservées."
+                + (n > 0 ? "\nSes " + n + " matière(s) resteront définies dans leurs classes, "
+                        + "avec un enseignant à désigner." : "");
+    }
+
+    @Override
+    protected String messageSuppression(Enseignant e) {
+        return "Compte de " + e.getNomComplet() + " désactivé.";
     }
 
     private TextField[] champsCommuns(FormulaireDialog f, Enseignant e) {

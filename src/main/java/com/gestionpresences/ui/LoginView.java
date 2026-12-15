@@ -6,6 +6,7 @@ import atlantafx.base.controls.Spacer;
 import atlantafx.base.theme.Styles;
 import com.gestionpresences.model.Utilisateur;
 import com.gestionpresences.service.AuthService;
+import com.gestionpresences.service.AuthentificationException;
 import javafx.application.Platform;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
@@ -110,9 +111,11 @@ public class LoginView extends HBox {
             return;
         }
 
-        Utilisateur u = authService.authentifier(login, mdp);
-        if (u == null) {
-            afficherErreur("Identifiant ou mot de passe incorrect.");
+        Utilisateur u;
+        try {
+            u = authService.authentifier(login, mdp);
+        } catch (AuthentificationException e) {
+            afficherErreur(e.getMessage());
             passwordField.requestFocus();
             return;
         }

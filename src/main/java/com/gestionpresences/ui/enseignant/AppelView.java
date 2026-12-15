@@ -134,16 +134,27 @@ public class AppelView extends VBox {
 
     private void onMatiereChange() {
         table.getItems().clear();
-        Classe classe = classeCombo.getValue();
-        if (classe != null && matiereCombo.getValue() != null) {
-            for (Etudiant e : sf.getEtudiantService().getEtudiantsByClasse(classe.getId())) {
-                LigneAppel ligne = new LigneAppel(e);
-                ligne.present.addListener((obs, avant, apres) -> majCompteur());
-                table.getItems().add(ligne);
-            }
+        ClasseMatiere cm = affectationChoisie();
+        if (cm != null) {
+            // Le service verifie que ce couple classe-matiere est bien attribue a l'enseignant (RG8)
+            UiUtils.executer(() -> {
+                for (Etudiant e : sf.getFichePresenceService().listerEtudiants(enseignant, cm)) {
+                    LigneAppel ligne = new LigneAppel(e);
+                    ligne.present.addListener((obs, avant, apres) -> majCompteur());
+                    table.getItems().add(ligne);
+                }
+            });
         }
         majDisponibilite();
         majCompteur();
+    }
+
+    /** Affectation correspondant a la classe et a la matiere choisies, ou null. */
+    private ClasseMatiere affectationChoisie() {
+        Classe classe = classeCombo.getValue();
+        Matiere matiere = matiereCombo.getValue();
+        if (classe == null || matiere == null) return null;
+        return sf.getClasseMatiereService().findByClasseAndMatiere(classe.getId(), matiere.getId());
     }
 
     /** Grise la validation si un appel a deja ete fait pour cette classe il y a moins de 2 h. */
@@ -195,12 +206,12 @@ public class AppelView extends VBox {
             return;
         }
 
-        ClasseMatiere cm = sf.getClasseMatiereService().findByClasseAndMatiere(classe.getId(), matiere.getId());
+        ClasseMatiere cm = affectationChoisie();
         if (cm == null) {
-            UiUtils.avertir("Affectation introuvable.");
+            UiUtils.avertir("Cette matière n'est plus attribuée dans cette classe.");
             return;
         }
-        if (!UiUtils.executer(() -> sf.getFichePresenceService().enregistrerFiche(cm, enseignant, lignes))) {
+        if (!UiUtils.executer(() -> sf.getFichePresenceService().enregistrerAppel(enseignant, cm, lignes))) {
             return;
         }
 

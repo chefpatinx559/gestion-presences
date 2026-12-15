@@ -5,12 +5,18 @@ public class ClasseMatiere {
     private Long id;
     private Long classeId;
     private Long matiereId;
+    /** Enseignant designe (0..1) : null tant que la matiere n'a pas encore d'enseignant. */
     private Long enseignantId;
     private Classe classe;
     private Matiere matiere;
-    private Utilisateur enseignant;
+    private Enseignant enseignant;
 
     public ClasseMatiere() {}
+
+    /** Vrai si un enseignant est designe pour cette matiere dans cette classe. */
+    public boolean estAttribue() {
+        return enseignantId != null;
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -36,9 +42,9 @@ public class ClasseMatiere {
         if (matiere != null) this.matiereId = matiere.getId();
     }
 
-    public Utilisateur getEnseignant() { return enseignant; }
-    public void setEnseignant(Utilisateur enseignant) {
+    public Enseignant getEnseignant() { return enseignant; }
+    public void setEnseignant(Enseignant enseignant) {
         this.enseignant = enseignant;
-        if (enseignant != null) this.enseignantId = enseignant.getId();
+        this.enseignantId = enseignant == null ? null : enseignant.getId();
     }
 }

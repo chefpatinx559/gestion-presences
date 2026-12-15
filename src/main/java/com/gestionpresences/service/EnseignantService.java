@@ -7,7 +7,6 @@ import com.gestionpresences.model.Utilisateur;
 import com.gestionpresences.util.PasswordUtil;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class EnseignantService {
 
@@ -19,12 +18,14 @@ public class EnseignantService {
         this.classeMatiereDAO = classeMatiereDAO;
     }
 
+    /** H6 : l'administrateur cree le compte de connexion de l'enseignant. */
     public void creerEnseignant(Enseignant e, String mdpEnClair) {
         valider(e);
         Validation.obligatoire(mdpEnClair, "Mot de passe");
         String sel = PasswordUtil.generateSalt();
         e.setSel(sel);
-        e.setMotDePasse(PasswordUtil.hashPassword(mdpEnClair, sel));
+        e.setMotDePasseHash(PasswordUtil.hashPassword(mdpEnClair, sel));
+        e.setActif(true);
         utilisateurDAO.save(e);
     }
 
@@ -33,25 +34,34 @@ public class EnseignantService {
         utilisateurDAO.update(e);
     }
 
-    public void supprimer(Long id) {
-        int nbAffectations = classeMatiereDAO.countByEnseignant(id);
-        if (nbAffectations > 0) {
-            throw new MetierException("Impossible de supprimer cet enseignant : il a encore "
-                    + nbAffectations + " affectation(s).\nRéaffectez ou supprimez ces affectations d'abord.");
-        }
-        utilisateurDAO.delete(id);
+    /**
+     * Suppression logique (attribut actif du diagramme de classes) : le compte est desactive,
+     * l'enseignant ne peut plus se connecter et disparait des listes. Ses affectations restent
+     * definies mais sans enseignant (a designer) ; ses fiches de presence sont conservees (RG13, H2).
+     * @return le nombre d'affectations liberees
+     */
+    public int supprimer(Long id) {
+        Enseignant e = findById(id);
+        if (e == null) throw new MetierException("Enseignant introuvable.");
+        int liberees = classeMatiereDAO.retirerEnseignant(id);
+        e.setActif(false);
+        utilisateurDAO.update(e);
+        return liberees;
     }
 
+    /** Nombre de matieres que l'enseignant assure (affiche avant la suppression). */
+    public int nombreAffectations(Long id) {
+        return classeMatiereDAO.countByEnseignant(id);
+    }
+
+    /** Enseignants actifs (listerActifs du diagramme de sequence d'affectation). */
     public List<Enseignant> findAll() {
-        return utilisateurDAO.findAllEnseignants().stream()
-                .filter(u -> u instanceof Enseignant)
-                .map(u -> (Enseignant) u)
-                .collect(Collectors.toList());
+        return utilisateurDAO.findEnseignantsActifs();
     }
 
     public Enseignant findById(Long id) {
         Utilisateur u = utilisateurDAO.findById(id);
-        return (u instanceof Enseignant) ? (Enseignant) u : null;
+        return (u instanceof Enseignant e) ? e : null;
     }
 
     private void valider(Enseignant e) {
@@ -60,7 +70,9 @@ public class EnseignantService {
         Validation.obligatoire(e.getPrenom(), "Prénom");
         Utilisateur existant = utilisateurDAO.findByLogin(e.getLogin());
         if (existant != null && Validation.estUnAutre(existant.getId(), e.getId())) {
-            throw new MetierException("Le login \"" + e.getLogin() + "\" est déjà utilisé.");
+            boolean desactive = existant instanceof Enseignant ancien && !ancien.isActif();
+            throw new MetierException("Le login \"" + e.getLogin() + "\" est déjà utilisé"
+                    + (desactive ? " par un compte enseignant supprimé." : "."));
         }
     }
 }

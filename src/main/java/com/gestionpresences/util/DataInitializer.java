@@ -28,11 +28,10 @@ public class DataInitializer {
         String selAdmin = PasswordUtil.generateSalt();
         Administrateur admin = new Administrateur();
         admin.setLogin("admin");
-        admin.setMotDePasse(PasswordUtil.hashPassword("admin123", selAdmin));
+        admin.setMotDePasseHash(PasswordUtil.hashPassword("admin123", selAdmin));
         admin.setSel(selAdmin);
         admin.setNom("Administrateur");
         admin.setPrenom("Système");
-        admin.setProfil(Profil.ADMIN);
         utilisateurDAO.save(admin);
 
         // 2. Classes
@@ -68,9 +67,8 @@ public class DataInitializer {
         prof1.setLogin("prof.martin");
         prof1.setNom("Martin");
         prof1.setPrenom("Jean");
-        prof1.setMotDePasse(PasswordUtil.hashPassword("prof123", selProf1));
+        prof1.setMotDePasseHash(PasswordUtil.hashPassword("prof123", selProf1));
         prof1.setSel(selProf1);
-        prof1.setProfil(Profil.ENSEIGNANT);
         prof1.setEmail("j.martin@ecole.ci");
         prof1.setTelephone("0101010101");
         utilisateurDAO.save(prof1);
@@ -80,9 +78,8 @@ public class DataInitializer {
         prof2.setLogin("prof.dupont");
         prof2.setNom("Dupont");
         prof2.setPrenom("Marie");
-        prof2.setMotDePasse(PasswordUtil.hashPassword("prof123", selProf2));
+        prof2.setMotDePasseHash(PasswordUtil.hashPassword("prof123", selProf2));
         prof2.setSel(selProf2);
-        prof2.setProfil(Profil.ENSEIGNANT);
         prof2.setEmail("m.dupont@ecole.ci");
         prof2.setTelephone("0202020202");
         utilisateurDAO.save(prof2);

@@ -78,7 +78,7 @@ abstract class EspaceView extends BorderPane {
         StackPane avatar = new StackPane(new Label(initiales));
         avatar.getStyleClass().add("avatar");
 
-        Label nom = new Label(u.getFullName());
+        Label nom = new Label(u.getNomComplet());
         nom.getStyleClass().add("utilisateur-nom");
         nom.setWrapText(true); // les noms longs passent a la ligne au lieu d'etre tronques
         nom.setMinWidth(0);

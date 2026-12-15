@@ -56,8 +56,18 @@ public class FichePresence {
     public List<LignePresence> getLignesPresence() { return lignesPresence; }
     public void setLignesPresence(List<LignePresence> lignesPresence) { this.lignesPresence = lignesPresence; }
 
-    public long getNombrePresents() {
-        return lignesPresence.stream().filter(l -> l.getStatut() == StatutPresence.PRESENT).count();
+    /** Ajoute une ligne a la fiche (composition : la ligne appartient a cette fiche). */
+    public void ajouterLigne(LignePresence ligne) {
+        ligne.setFichePresenceId(id);
+        lignesPresence.add(ligne);
+    }
+
+    public int getNombrePresents() {
+        return (int) lignesPresence.stream().filter(l -> l.getStatut() == StatutPresence.PRESENT).count();
+    }
+
+    public int getNombreAbsents() {
+        return getTotalEtudiants() - getNombrePresents();
     }
 
     public int getTotalEtudiants() {

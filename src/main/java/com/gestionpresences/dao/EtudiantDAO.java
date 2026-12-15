@@ -79,7 +79,7 @@ public class EtudiantDAO {
                 if (keys.next()) e.setId(keys.getLong(1));
             }
         } catch (SQLException ex) {
-            throw new RuntimeException(ex);
+            throw new DAOException(ex);
         }
     }
 
@@ -95,7 +95,7 @@ public class EtudiantDAO {
             ps.setLong(5, e.getId());
             ps.executeUpdate();
         } catch (SQLException ex) {
-            throw new RuntimeException(ex);
+            throw new DAOException(ex);
         }
     }
 
@@ -105,7 +105,7 @@ public class EtudiantDAO {
             ps.setLong(1, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -117,7 +117,7 @@ public class EtudiantDAO {
                 return rs.next() ? mapRowWithClasse(rs) : null;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -130,7 +130,7 @@ public class EtudiantDAO {
                 while (rs.next()) list.add(mapRowWithClasse(rs));
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
         list.sort(ORDRE_ALPHABETIQUE);
         return list;
@@ -143,7 +143,7 @@ public class EtudiantDAO {
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) list.add(mapRowWithClasse(rs));
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
         list.sort(ORDRE_ALPHABETIQUE);
         return list;
@@ -157,7 +157,7 @@ public class EtudiantDAO {
                 return rs.next() ? rs.getInt(1) : 0;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -169,7 +169,7 @@ public class EtudiantDAO {
                 return rs.next() ? mapRowWithClasse(rs) : null;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 }

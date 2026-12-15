@@ -18,7 +18,7 @@ public class ServiceFactory {
     private final EtudiantService etudiantService = new EtudiantService(etudiantDAO);
     private final EnseignantService enseignantService = new EnseignantService(utilisateurDAO, classeMatiereDAO);
     private final ClasseMatiereService classeMatiereService = new ClasseMatiereService(classeMatiereDAO, utilisateurDAO);
-    private final FichePresenceService fichePresenceService = new FichePresenceService(fichePresenceDAO);
+    private final FichePresenceService fichePresenceService = new FichePresenceService(fichePresenceDAO, classeMatiereDAO, etudiantDAO);
     private final ExportService exportService = new ExportService();
 
     public AuthService getAuthService() { return authService; }

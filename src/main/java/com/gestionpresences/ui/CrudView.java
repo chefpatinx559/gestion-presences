@@ -55,9 +55,9 @@ public abstract class CrudView<T> extends VBox implements Rechargeable {
         recherche.setPrefWidth(280);
         recherche.textProperty().addListener((obs, avant, texte) -> filtrer(texte));
 
-        Button btnAjouter = Composants.bouton("Ajouter", Feather.PLUS, Styles.ACCENT);
-        Button btnModifier = Composants.bouton("Modifier", Feather.EDIT_2, Styles.BUTTON_OUTLINED);
-        Button btnSupprimer = Composants.bouton("Supprimer", Feather.TRASH_2, Styles.BUTTON_OUTLINED, Styles.DANGER);
+        Button btnAjouter = Composants.bouton(libelleAjouter(), Feather.PLUS, Styles.ACCENT);
+        Button btnModifier = Composants.bouton(libelleModifier(), Feather.EDIT_2, Styles.BUTTON_OUTLINED);
+        Button btnSupprimer = Composants.bouton(libelleSupprimer(), Feather.TRASH_2, Styles.BUTTON_OUTLINED, Styles.DANGER);
         Button btnActualiser = Composants.boutonIcone(Feather.REFRESH_CW, "Actualiser");
         btnModifier.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         btnSupprimer.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
@@ -122,10 +122,25 @@ public abstract class CrudView<T> extends VBox implements Rechargeable {
 
     private void onSupprimer() {
         T element = table.getSelectionModel().getSelectedItem();
-        if (element == null || !UiUtils.confirmer("Supprimer " + description(element) + " ?")) return;
+        if (element == null || !UiUtils.confirmer(questionSuppression(element))) return;
         boolean ok = UiUtils.executer(() -> supprimer(element));
         charger();
-        if (ok) UiUtils.succes(nomElement() + (feminin() ? " supprimée." : " supprimé."));
+        if (ok) UiUtils.succes(messageSuppression(element));
+    }
+
+    /** Libelles des boutons, modifiables par un ecran (ex : « Designer l'enseignant »). */
+    protected String libelleAjouter() { return "Ajouter"; }
+    protected String libelleModifier() { return "Modifier"; }
+    protected String libelleSupprimer() { return "Supprimer"; }
+
+    /** Question posee avant la suppression. */
+    protected String questionSuppression(T element) {
+        return "Supprimer " + description(element) + " ?";
+    }
+
+    /** Message affiche apres la suppression. */
+    protected String messageSuppression(T element) {
+        return nomElement() + (feminin() ? " supprimée." : " supprimé.");
     }
 
     /** Nom affiche dans les messages, ex : "Classe". */

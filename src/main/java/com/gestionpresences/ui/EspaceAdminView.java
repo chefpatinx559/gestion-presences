@@ -22,7 +22,7 @@ public class EspaceAdminView extends EspaceView {
                 Feather.BOOK_OPEN, () -> new MatieresView(sf)));
         rubrique(new Rubrique("Enseignants", "Comptes des enseignants et coordonnées.",
                 Feather.BRIEFCASE, () -> new EnseignantsView(sf)));
-        rubrique(new Rubrique("Affectations", "Attribution des matières aux enseignants, par classe.",
+        rubrique(new Rubrique("Affectations", "Matières de chaque classe et désignation de leur enseignant.",
                 Feather.LINK, () -> new AffectationsView(sf)));
 
         demarrer();

@@ -16,7 +16,6 @@ public class ClasseMatiereDAO {
         cm.setId(rs.getLong("cm_id"));
         cm.setClasseId(rs.getLong("classe_id"));
         cm.setMatiereId(rs.getLong("matiere_id"));
-        cm.setEnseignantId(rs.getLong("enseignant_id"));
 
         Classe c = new Classe();
         c.setId(rs.getLong("c_id"));
@@ -30,22 +29,21 @@ public class ClasseMatiereDAO {
         m.setCode(rs.getString("m_code"));
         cm.setMatiere(m);
 
-        Utilisateur u;
-        String profil = rs.getString("u_profil");
-        if ("ENSEIGNANT".equals(profil)) {
+        // Enseignant 0..1 : la matiere peut etre definie avant que l'enseignant soit designe
+        Long enseignantId = JdbcUtils.getNullableLong(rs, "enseignant_id");
+        if (enseignantId != null) {
             Enseignant e = new Enseignant();
+            e.setId(enseignantId);
+            e.setLogin(rs.getString("u_login"));
+            e.setNom(rs.getString("u_nom"));
+            e.setPrenom(rs.getString("u_prenom"));
             e.setEmail(rs.getString("u_email"));
             e.setTelephone(rs.getString("u_telephone"));
-            u = e;
+            e.setActif(rs.getInt("u_actif") == 1);
+            cm.setEnseignant(e);
         } else {
-            u = new Administrateur();
+            cm.setEnseignant(null);
         }
-        u.setId(rs.getLong("u_id"));
-        u.setLogin(rs.getString("u_login"));
-        u.setNom(rs.getString("u_nom"));
-        u.setPrenom(rs.getString("u_prenom"));
-        u.setProfil(Profil.valueOf(profil));
-        cm.setEnseignant(u);
 
         return cm;
     }
@@ -55,11 +53,11 @@ public class ClasseMatiereDAO {
                c.id AS c_id, c.nom AS c_nom, c.niveau AS c_niveau,
                m.id AS m_id, m.nom AS m_nom, m.code AS m_code,
                u.id AS u_id, u.login AS u_login, u.nom AS u_nom, u.prenom AS u_prenom,
-               u.profil AS u_profil, u.email AS u_email, u.telephone AS u_telephone
+               u.email AS u_email, u.telephone AS u_telephone, u.actif AS u_actif
         FROM classe_matiere cm
         JOIN classe c ON cm.classe_id=c.id
         JOIN matiere m ON cm.matiere_id=m.id
-        JOIN utilisateur u ON cm.enseignant_id=u.id
+        LEFT JOIN utilisateur u ON cm.enseignant_id=u.id
     """;
 
     public void save(ClasseMatiere cm) {
@@ -68,13 +66,13 @@ public class ClasseMatiereDAO {
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setLong(1, cm.getClasseId());
             ps.setLong(2, cm.getMatiereId());
-            ps.setLong(3, cm.getEnseignantId());
+            setEnseignant(ps, 3, cm.getEnseignantId());
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) cm.setId(keys.getLong(1));
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -84,11 +82,42 @@ public class ClasseMatiereDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, cm.getClasseId());
             ps.setLong(2, cm.getMatiereId());
-            ps.setLong(3, cm.getEnseignantId());
+            setEnseignant(ps, 3, cm.getEnseignantId());
             ps.setLong(4, cm.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
+        }
+    }
+
+    private static void setEnseignant(PreparedStatement ps, int index, Long enseignantId) throws SQLException {
+        if (enseignantId != null) ps.setLong(index, enseignantId);
+        else ps.setNull(index, Types.INTEGER);
+    }
+
+    /**
+     * Designe l'enseignant d'une matiere deja definie dans une classe (RG6 : une seule ligne par couple).
+     * @return le nombre de lignes modifiees (0 si l'affectation n'existe pas)
+     */
+    public int mettreAJourEnseignant(Long classeMatiereId, Long enseignantId) {
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement("UPDATE classe_matiere SET enseignant_id=? WHERE id=?")) {
+            setEnseignant(ps, 1, enseignantId);
+            ps.setLong(2, classeMatiereId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DAOException(e);
+        }
+    }
+
+    /** Retire l'enseignant de toutes ses affectations : les matieres restent definies, enseignant a designer. */
+    public int retirerEnseignant(Long enseignantId) {
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement("UPDATE classe_matiere SET enseignant_id=NULL WHERE enseignant_id=?")) {
+            ps.setLong(1, enseignantId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DAOException(e);
         }
     }
 
@@ -113,7 +142,7 @@ public class ClasseMatiereDAO {
                 throw e;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -137,7 +166,7 @@ public class ClasseMatiereDAO {
                 return rs.next() ? rs.getInt(1) : 0;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -149,7 +178,7 @@ public class ClasseMatiereDAO {
                 return rs.next() ? mapRow(rs) : null;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -162,7 +191,7 @@ public class ClasseMatiereDAO {
                 return rs.next() ? mapRow(rs) : null;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -175,7 +204,7 @@ public class ClasseMatiereDAO {
                 while (rs.next()) list.add(mapRow(rs));
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
         return list;
     }
@@ -190,7 +219,7 @@ public class ClasseMatiereDAO {
                 while (rs.next()) list.add(mapRow(rs));
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
         return list;
     }
@@ -204,7 +233,7 @@ public class ClasseMatiereDAO {
                 while (rs.next()) list.add(mapRow(rs));
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
         return list;
     }
@@ -212,11 +241,11 @@ public class ClasseMatiereDAO {
     public List<ClasseMatiere> findAll() {
         List<ClasseMatiere> list = new ArrayList<>();
         try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SELECT_FULL);
+             PreparedStatement ps = conn.prepareStatement(SELECT_FULL + " ORDER BY c.nom, m.nom");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) list.add(mapRow(rs));
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
         return list;
     }

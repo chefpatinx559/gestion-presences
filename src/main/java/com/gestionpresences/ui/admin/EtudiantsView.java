@@ -7,14 +7,13 @@ import com.gestionpresences.ui.FormulaireDialog;
 import com.gestionpresences.ui.ServiceFactory;
 import com.gestionpresences.ui.UiUtils;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.TextField;
 
 import java.util.List;
 
 public class EtudiantsView extends CrudView<Etudiant> {
 
-    private static final String AUCUNE = "(aucune)";
+    private static final String SANS_CLASSE = "(sans classe)";
     private final ServiceFactory sf;
 
     public EtudiantsView(ServiceFactory sf) {
@@ -22,13 +21,14 @@ public class EtudiantsView extends CrudView<Etudiant> {
         colonne("Nom", Etudiant::getNom);
         colonne("Prénom", Etudiant::getPrenom);
         colonne("Matricule", Etudiant::getNumeroMatricule);
-        colonne("Classe", e -> e.getClasse() != null ? e.getClasse().getNom() : "");
+        // Seuls les etudiants d'une base ancienne peuvent encore etre sans classe
+        colonne("Classe", e -> e.getClasse() != null ? e.getClasse().getNom() : SANS_CLASSE);
         charger();
     }
 
     @Override protected String nomElement() { return "Étudiant"; }
     @Override protected boolean feminin() { return false; }
-    @Override protected String description(Etudiant e) { return "l'étudiant " + e.getFullName(); }
+    @Override protected String description(Etudiant e) { return "l'étudiant " + e.getNomComplet(); }
     @Override protected List<Etudiant> chargerDonnees() { return sf.getEtudiantService().findAll(); }
 
     @Override
@@ -52,42 +52,28 @@ public class EtudiantsView extends CrudView<Etudiant> {
         TextField nom = f.texte("Nom", e.getNom(), true);
         TextField prenom = f.texte("Prénom", e.getPrenom(), true);
         TextField matricule = f.texte("Matricule", e.getNumeroMatricule(), true);
-        ComboBox<Classe> classe = f.ajouter("Classe", comboClasses(e.getClasseId()), false);
+        // RG4 : la classe est obligatoire, Enregistrer reste grise tant qu'elle n'est pas choisie
+        ComboBox<Classe> classe = f.ajouter("Classe", comboClasses(e.getClasseId()), true);
+        if (classe.getItems().isEmpty()) f.aide("Aucune classe enregistrée : créez d'abord une classe.");
         if (!f.afficher()) return false;
 
         e.setNom(FormulaireDialog.valeur(nom));
         e.setPrenom(FormulaireDialog.valeur(prenom));
         e.setNumeroMatricule(FormulaireDialog.valeur(matricule));
-        Classe choisie = classe.getValue();
-        if (choisie != null) {
-            e.setClasse(choisie);
-        } else {
-            e.setClasse(null);
-            e.setClasseId(null);
-        }
+        e.setClasse(classe.getValue());
         return true;
     }
 
-    /** Liste des classes avec une premiere option "(aucune)", pre-selectionnee sur la classe actuelle. */
+    /** Liste des classes, pre-selectionnee sur la classe actuelle (ou la seule classe existante). */
     private ComboBox<Classe> comboClasses(Long classeActuelleId) {
         ComboBox<Classe> combo = new ComboBox<>();
-        combo.getItems().add(null);
-        combo.getItems().addAll(sf.getClasseService().findAll());
-        combo.setCellFactory(lv -> new ClasseCell());
-        combo.setButtonCell(new ClasseCell());
-        combo.setPromptText(AUCUNE);
+        combo.getItems().setAll(sf.getClasseService().findAll());
+        combo.setPromptText("Choisir une classe");
         combo.getItems().stream()
-                .filter(c -> c != null && c.getId().equals(classeActuelleId))
+                .filter(c -> c.getId().equals(classeActuelleId))
                 .findFirst()
                 .ifPresent(combo::setValue);
+        if (combo.getValue() == null && combo.getItems().size() == 1) combo.setValue(combo.getItems().get(0));
         return combo;
-    }
-
-    private static class ClasseCell extends ListCell<Classe> {
-        @Override
-        protected void updateItem(Classe c, boolean empty) {
-            super.updateItem(c, empty);
-            setText(c == null ? AUCUNE : c.getNom());
-        }
     }
 }

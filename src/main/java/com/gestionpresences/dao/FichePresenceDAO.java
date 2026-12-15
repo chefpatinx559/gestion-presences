@@ -87,7 +87,7 @@ public class FichePresenceDAO {
                 throw e;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -111,7 +111,7 @@ public class FichePresenceDAO {
                 return max == null ? null : LocalDateTime.parse(max, FORMATTER);
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
     }
 
@@ -151,7 +151,7 @@ public class FichePresenceDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
         return list;
     }
@@ -165,7 +165,7 @@ public class FichePresenceDAO {
                 if (rs.next()) fiche = mapRow(rs);
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DAOException(e);
         }
 
         if (fiche != null) {
@@ -176,7 +176,7 @@ public class FichePresenceDAO {
                     while (rs.next()) fiche.getLignesPresence().add(mapLigneRow(rs));
                 }
             } catch (SQLException e) {
-                throw new RuntimeException(e);
+                throw new DAOException(e);
             }
         }
         return fiche;

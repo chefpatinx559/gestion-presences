@@ -6,12 +6,13 @@ public class Etudiant {
     private String nom;
     private String prenom;
     private String numeroMatricule;
+    /** Classe de l'etudiant : obligatoire (multiplicite 1, RG4). */
     private Long classeId;
     private Classe classe;
 
     public Etudiant() {}
 
-    public String getFullName() {
+    public String getNomComplet() {
         return prenom + " " + nom;
     }
 
