@@ -7,7 +7,7 @@ PARTIE 4 - LIVRABLES ATTENDUS
                                 repartition des taches (Word + PDF, fichier draw.io)
 2 - CODE SOURCE                 Code source complet (zip du projet Maven)
 3 - APPLICATION ET JEU DE DONNEES
-                                gestion-presences.jar + lib + Lancer.bat (Java 21 requis).
+                                GestionPresences\GestionPresences.exe (executable Windows, Java integre : aucune installation requise).
                                 Le jeu de donnees est cree automatiquement au premier lancement :
                                 admin / admin123, prof.martin / prof123, prof.dupont / prof123,
                                 2 classes, 3 matieres, 24 etudiants de L3 DASI, 3 affectations.
